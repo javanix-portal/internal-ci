@@ -18,7 +18,7 @@ version=${4:?usage: sync-readme-version.sh sync|check <file> <prefix> <version>}
 [ -f "$file" ] || { echo "error: $file not found" >&2; exit 1; }
 printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: '$version' is not X.Y.Z" >&2; exit 1; }
 
-export PREFIX=$prefix VERSION=$version
+export PREFIX="$prefix" VERSION="$version"
 
 if ! perl -ne 'BEGIN{$p=$ENV{PREFIX}} $f=1 if index($_,$p)>=0; END{exit($f?0:1)}' "$file"; then
   echo "error: '$prefix' does not occur in $file" >&2
