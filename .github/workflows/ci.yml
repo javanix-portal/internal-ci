@@ -1,0 +1,31 @@
+name: ci
+
+# The shared CI of the portal is called by every repository: its scripts are tested here, the workflows are linted.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: for f in scripts/*.sh scripts/ci/*.sh; do bash -n "$f"; done
+      # the version script of every app's CI (scripts/ci/version.sh) against a throwaway repository
+      - run: sh scripts/ci/version-test.sh
+      # the changelog rule of the releases (scripts/ci/changelog.sh)
+      - run: sh scripts/ci/changelog-test.sh
+      # the README example rule (scripts/ci/sync-readme-version.sh)
+      - run: sh scripts/ci/sync-readme-version-test.sh
+      - name: Shellcheck of the shared CI scripts
+        run: docker run --rm -v "$PWD":/mnt -w /mnt koalaman/shellcheck:v0.10.0 -x --source-path=SCRIPTDIR scripts/ci/*.sh
+  # the reusable workflows are called by every repository: lint them (with shellcheck of the run steps)
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12 -color=false

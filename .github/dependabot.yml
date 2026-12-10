@@ -1,0 +1,11 @@
+# Starting point of every new repository: add the ecosystems the project uses (maven, gradle, npm, docker, ...), e.g.
+#   - package-ecosystem: gradle
+#     directory: /backend
+#     schedule: {interval: weekly}
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    groups:
+      actions: {patterns: ['*']}

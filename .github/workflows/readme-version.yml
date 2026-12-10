@@ -1,0 +1,91 @@
+name: readme-version
+
+# Reusable workflow: after a release, a pull request that sets the version in the usage example of a README to the version
+# just published (so the example never points at an old release). Prereleases (X.Y.Z-rc.1) are skipped. Needs, in the calling job:
+#   permissions: {contents: write, pull-requests: write}
+# and the repository setting "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General).
+#   jobs:
+#     readme-version:
+#       needs: [publish]
+#       permissions: {contents: write, pull-requests: write}
+#       uses: javanix-portal/internal-ci/.github/workflows/readme-version.yml@main
+#       with: {name: identity, version: "0.1.3", prefix: "com.javanix.portal:identity:"}
+# The edit is the one of scripts/ci/sync-readme-version.sh. A pull request opened with the workflow's own token does not start
+# the CI of the repository: close and reopen it (or push to its branch) to run the checks before merging. Running it twice is
+# harmless: an existing branch or a README that is already current is left alone.
+on:
+  workflow_call:
+    inputs:
+      name:
+        type: string
+        required: true
+        description: what was released (a branch name part), e.g. identity or portal-lib
+      version:
+        type: string
+        required: true
+        description: the released version X.Y.Z
+      prefix:
+        type: string
+        required: true
+        description: 'the literal text before the version in the example, e.g. "com.javanix.portal:identity:"'
+      file:
+        type: string
+        default: README.md
+      base:
+        type: string
+        default: main
+      portal-ref:
+        type: string
+        default: main
+        description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    # a prerelease is not what an example should show
+    if: ${{ !contains(inputs.version, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: javanix-portal/internal-ci
+          ref: ${{ inputs.portal-ref }}
+          path: .portal-ci
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - name: Update the example and open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ inputs.name }}
+          VERSION: ${{ inputs.version }}
+          PREFIX: ${{ inputs.prefix }}
+          FILE: ${{ inputs.file }}
+          BASE: ${{ inputs.base }}
+        run: |
+          branch="docs/readme-$NAME-$VERSION"
+          sh .portal-ci/scripts/ci/sync-readme-version.sh sync "$FILE" "$PREFIX" "$VERSION"
+          if git diff --quiet -- "$FILE"; then
+            echo "::notice::$FILE already shows $VERSION for '$PREFIX'"
+            exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            echo "::notice::the branch $branch exists already"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b "$branch"
+          git add -- "$FILE"
+          git commit -q -m "docs: $NAME $VERSION in the README example"
+          git push origin "$branch"
+          gh pr create --base "$BASE" --head "$branch" \
+            --title "docs: $NAME $VERSION in the README example" \
+            --body "The usage example in \`$FILE\` now shows the released version $VERSION. Opened by the workflow readme-version of the internal-ci repository."

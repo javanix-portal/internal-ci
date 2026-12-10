@@ -1,0 +1,72 @@
+name: github-release
+
+# Reusable workflow: a GitHub Release for a release tag, its text taken from the changelog entry of that version (a
+# prerelease version, X.Y.Z-rc.1, becomes a prerelease; without an entry GitHub generates the text). Runs last in a release,
+# after everything was published. Needs `contents: write` in the calling job:
+#   jobs:
+#     github-release:
+#       needs: [publish]
+#       permissions: {contents: write}
+#       uses: javanix-portal/internal-ci/.github/workflows/github-release.yml@main
+#       with: {tag: "${{ github.ref_name }}"}
+# A tag that does not exist yet (a chart published on a merge to main) is created on `target`. Running it twice is harmless:
+# a release that exists is left alone.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+        description: the release tag, vX.Y.Z or <module>-vX.Y.Z
+      changelog:
+        type: string
+        default: CHANGELOG.md
+        description: 'path of the changelog; {module} is replaced by the module of a <module>-vX.Y.Z tag'
+      target:
+        type: string
+        default: ''
+        description: 'commit to create the tag on when it does not exist yet (empty means the tag exists already)'
+      portal-ref:
+        type: string
+        default: main
+        description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: javanix-portal/internal-ci
+          ref: ${{ inputs.portal-ref }}
+          path: .portal-ci
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          CHANGELOG: ${{ inputs.changelog }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          version=$(printf '%s' "$TAG" | sed -nE 's/^(.*-)?v([0-9]+\.[0-9]+\.[0-9]+.*)$/\2/p')
+          [ -n "$version" ] || { echo "::error::'$TAG' is not vX.Y.Z or <module>-vX.Y.Z"; exit 1; }
+          module=$(printf '%s' "$TAG" | sed -nE 's/^(.+)-v[0-9]+\.[0-9]+\.[0-9]+.*$/\1/p')
+          file=${CHANGELOG//\{module\}/$module}
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::the release $TAG exists already"
+            exit 0
+          fi
+          sh .portal-ci/scripts/ci/changelog.sh check "$version" "$file"
+          sh .portal-ci/scripts/ci/changelog.sh notes "$version" "$file" > "$RUNNER_TEMP/notes.md"
+          args=(--title "$TAG")
+          if [ -s "$RUNNER_TEMP/notes.md" ]; then args+=(--notes-file "$RUNNER_TEMP/notes.md"); else args+=(--generate-notes); fi
+          case $version in *-*) args+=(--prerelease) ;; esac
+          if [ -n "$TARGET" ]; then args+=(--target "$TARGET"); else args+=(--verify-tag); fi
+          gh release create "$TAG" "${args[@]}"

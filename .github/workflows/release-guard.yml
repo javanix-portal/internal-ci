@@ -1,0 +1,67 @@
+name: release-guard
+
+# Reusable workflow: the gates of a release tag, run first, before anything is built or published:
+#   - the tag is vX.Y.Z or <module>-vX.Y.Z (a prerelease suffix, -rc.1, is allowed);
+#   - it points at a commit of main (a tag on a branch would publish unreviewed code);
+#   - the changelog has a non-empty entry for its version (scripts/ci/changelog.sh, also run by scripts/release.sh).
+# Called by every repository that releases on a tag (the apps through app-ci.yml), and gated on by the publishing job:
+#   jobs:
+#     guard:
+#       uses: javanix-portal/internal-ci/.github/workflows/release-guard.yml@main
+#       with: {tag: "${{ github.ref_name }}"}
+#     publish:
+#       needs: [guard]
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+        description: the release tag, vX.Y.Z or <module>-vX.Y.Z
+      changelog:
+        type: string
+        default: CHANGELOG.md
+        description: 'path of the changelog; {module} is replaced by the module of a <module>-vX.Y.Z tag, e.g. {module}/CHANGELOG.md; empty skips the changelog gate'
+      portal-ref:
+        type: string
+        default: main
+        description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: javanix-portal/internal-ci
+          ref: ${{ inputs.portal-ref }}
+          path: .portal-ci
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - name: The tag is a version tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          printf '%s' "$TAG" | grep -Eq '^(.+-)?v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' \
+            || { echo "::error::tag '$TAG' is not vX.Y.Z or <module>-vX.Y.Z (a prerelease suffix such as -rc.1 is allowed)"; exit 1; }
+      - name: The tag is on main
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          git fetch --no-tags --quiet origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::tag $TAG is not on main"; exit 1; }
+      - name: The changelog has an entry for the tag's version
+        if: ${{ inputs.changelog != '' }}
+        env:
+          TAG: ${{ inputs.tag }}
+          CHANGELOG: ${{ inputs.changelog }}
+        run: |
+          version=$(printf '%s' "$TAG" | sed -nE 's/^(.*-)?v([0-9]+\.[0-9]+\.[0-9]+.*)$/\2/p')
+          module=$(printf '%s' "$TAG" | sed -nE 's/^(.+)-v[0-9]+\.[0-9]+\.[0-9]+.*$/\1/p')
+          sh .portal-ci/scripts/ci/changelog.sh check "$version" "${CHANGELOG//\{module\}/$module}"
