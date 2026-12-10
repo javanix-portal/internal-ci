@@ -5,7 +5,7 @@ name: chart-static
 #
 #   jobs:
 #     static:
-#       uses: javanix-portal/internal-ci/.github/workflows/chart-static.yml@main
+#       uses: javanix-portal/internal-ci/.github/workflows/chart-static.yml@v1
 #       with:
 #         chart: deploy/chart
 #         values: deploy/chart/ci/values-ci.yaml

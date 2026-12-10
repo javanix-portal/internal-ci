@@ -8,7 +8,7 @@ name: readme-version
 #     readme-version:
 #       needs: [publish]
 #       permissions: {contents: write, pull-requests: write}
-#       uses: javanix-portal/internal-ci/.github/workflows/readme-version.yml@main
+#       uses: javanix-portal/internal-ci/.github/workflows/readme-version.yml@v1
 #       with: {name: identity, version: "0.1.3", prefix: "com.javanix.portal:identity:"}
 # The edit is the one of scripts/ci/sync-readme-version.sh. A pull request opened with the workflow's own token does not start
 # the CI of the repository: close and reopen it (or push to its branch) to run the checks before merging. Running it twice is
@@ -36,7 +36,7 @@ on:
         default: main
       portal-ref:
         type: string
-        default: main
+        default: v1
         description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
 
 permissions:

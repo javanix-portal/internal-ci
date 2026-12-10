@@ -14,8 +14,10 @@ which cannot read a private repository.
 | `scripts/ci/` | `version.sh`, `changelog.sh`, `image-smoke.sh`, `chart-static.sh`, `sync-readme-version.sh` (with tests) |
 | `scripts/new-repo.sh` | create a repository from [`internal-template`](https://github.com/javanix-portal/internal-template) ([docs/new-repository.md](docs/new-repository.md)) |
 
-Callers use `uses: javanix-portal/internal-ci/.github/workflows/<name>.yml@main`; keep `portal-ref` equal to the ref of the `uses`
-line. Tag `v1` and move to `@v1` once other people depend on it (see the guide).
+Callers use `uses: javanix-portal/internal-ci/.github/workflows/<name>.yml@v1`; `portal-ref` (the ref the scripts are taken
+from) defaults to `v1`: keep it equal to the ref of the `uses` line. `v1` is a moving major tag: a compatible change is merged to
+`main`, tested, then `v1` is moved to it (`git tag -f -a v1 -m "internal-ci v1" <commit> && git push origin v1 --force`; also tag
+the exact release `v1.x.y`). A breaking change of the inputs is `v2`. Test an unreleased change from a branch (see the guide).
 
 Local use: check this repository out next to the others (`../internal-ci`); `infrastructure/scripts/release.sh` and the apps'
 chart checks read the scripts from there.

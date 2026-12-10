@@ -44,7 +44,7 @@ The pushed image is the smoke-tested one, retagged and pushed, not rebuilt.
 | `tools-dir`, `tools-description`, `tools-shellcheck`, `tools-test-script` | empty, empty, `deploy/tools/*.sh deploy/ci/*.sh`, empty | an optional ops image built with the same version (pinmap) |
 | `tools-shellcheck-severity` | `warning` | lowest shellcheck severity that fails the tools job; pinmap's `deploy/tools` still has two `SC2015` notes (info), see below |
 | `changelog` | `CHANGELOG.md` | changelog of the app: a release tag needs an entry for its version (job `changelog`, before anything is built) and gets a GitHub Release with it (job `github-release`, last); empty switches both off. The caller's `ci` job needs `permissions: contents: write` for that |
-| `portal-ref` | `main` | ref of this repository that the shared scripts are taken from; keep it equal to the ref of the `uses:` line |
+| `portal-ref` | `v1` | ref of this repository that the shared scripts are taken from; keep it equal to the ref of the `uses:` line |
 
 No secret is passed in: every job uses the caller's own `github.token`. Pull requests from forks get neither the
 `frontend` nor the `image` job (no token for the widgets package); a maintainer runs a fork's change from a branch.
@@ -59,7 +59,7 @@ No secret is passed in: every job uses the caller's own `github.token`. Pull req
    jobs:
      ci:
        permissions: {contents: read, packages: write, pull-requests: read}   # the cap of the called jobs
-       uses: javanix-portal/internal-ci/.github/workflows/app-ci.yml@main
+       uses: javanix-portal/internal-ci/.github/workflows/app-ci.yml@v1
        with: {app: skills, title: Skill Tree, description: "Skill Tree: ..."}
    ```
    The `permissions` of the calling job are the cap for everything inside; the called jobs ask for less (read-only
@@ -79,16 +79,16 @@ scripts (`image`, `tools-image`, `release`) therefore check out this repository 
 `portal-ref`, move it to `$RUNNER_TEMP` (so it is not part of the docker build context) and run the scripts from there.
 
 - The scripts run with the token of the job that calls them, including `packages: write` in `image`. That is the same trust
-  as `uses: ...@main` of the workflow itself: this is the owner's own repository and it is deliberately on a moving ref.
-  Once other people can push here, pin both: `@<tag or sha>` on the `uses:` line and the same value in `portal-ref`.
+  as `uses: ...@v1` of the workflow itself: this is the owner's own repository and `v1` is a moving major tag.
+  Once other people can push here, pin both to an exact tag or a SHA: on the `uses:` line and the same value in `portal-ref`.
 - The two refs can disagree (the workflow of one version, the scripts of another). Always change them together; the
   checklist below tests that.
-- The nested `static` job calls `chart-static.yml@main` with a fixed ref written in `app-ci.yml`; when pinning, change it
+- The nested `static` job calls `chart-static.yml@v1` with a fixed ref written in `app-ci.yml`; when pinning, change it
   there too (one place, in this repository).
 
 ## Order of pushing
 
-1. **This repository first** (`internal-ci`): `app-ci.yml`, `scripts/ci/`, the runbook. The callers use `@main`, so the
+1. **This repository first** (`internal-ci`): `app-ci.yml`, `scripts/ci/`, the runbook. The callers use `@v1`, so the
    workflow has to exist on `main` before an app pushes its new `ci.yml`.
 2. **Then the apps**, one at a time, skills first (the pilot), then pinmap, then rwx.
 3. Do not tag a release until the app's first run on `main` is green.
@@ -107,11 +107,12 @@ In this repository open a branch `app-ci-test`. In an app branch point the calle
 Open a pull request from the app branch (the callers run on `pull_request`, and on `push` only for `main` and tags) and
 watch the run. Nothing is pushed to GHCR from a pull request. Delete both branches afterwards.
 
-## Pin to a tag later
+## Versions (done 2026-12-10)
 
-When other people depend on it, tag this repository (`v1`, moved on compatible changes) and change in each caller
-`@main` to `@v1` and `portal-ref: v1`, and in `app-ci.yml` the nested `chart-static.yml@main` to `@v1`. A breaking change of
-the inputs is `v2`.
+Callers are on `@v1` with `portal-ref: v1` (the default), and the nested calls in `app-ci.yml` are `@v1` too. Release of a
+compatible change: merge to `main`, wait for `ci`, tag `v1.x.y` and move `v1` to it
+(`git tag -f -a v1 -m "internal-ci v1" v1.x.y^{} && git push origin v1.x.y v1 --force`). A breaking change of the inputs is `v2`:
+callers move one by one. `v1` contains the workflows as they were at the tag: a change on `main` reaches nobody until `v1` is moved.
 
 ## First-run checklist (the real GitHub run was not possible while this was written)
 

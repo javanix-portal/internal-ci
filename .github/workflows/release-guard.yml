@@ -7,7 +7,7 @@ name: release-guard
 # Called by every repository that releases on a tag (the apps through app-ci.yml), and gated on by the publishing job:
 #   jobs:
 #     guard:
-#       uses: javanix-portal/internal-ci/.github/workflows/release-guard.yml@main
+#       uses: javanix-portal/internal-ci/.github/workflows/release-guard.yml@v1
 #       with: {tag: "${{ github.ref_name }}"}
 #     publish:
 #       needs: [guard]
@@ -24,7 +24,7 @@ on:
         description: 'path of the changelog; {module} is replaced by the module of a <module>-vX.Y.Z tag, e.g. {module}/CHANGELOG.md; empty skips the changelog gate'
       portal-ref:
         type: string
-        default: main
+        default: v1
         description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
 
 permissions:

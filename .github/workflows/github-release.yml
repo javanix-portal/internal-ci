@@ -7,7 +7,7 @@ name: github-release
 #     github-release:
 #       needs: [publish]
 #       permissions: {contents: write}
-#       uses: javanix-portal/internal-ci/.github/workflows/github-release.yml@main
+#       uses: javanix-portal/internal-ci/.github/workflows/github-release.yml@v1
 #       with: {tag: "${{ github.ref_name }}"}
 # A tag that does not exist yet (a chart published on a merge to main) is created on `target`. Running it twice is harmless:
 # a release that exists is left alone.
@@ -28,7 +28,7 @@ on:
         description: 'commit to create the tag on when it does not exist yet (empty means the tag exists already)'
       portal-ref:
         type: string
-        default: main
+        default: v1
         description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
 
 permissions:

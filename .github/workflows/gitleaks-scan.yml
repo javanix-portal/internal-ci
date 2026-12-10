@@ -4,7 +4,7 @@ name: gitleaks-scan
 # .github/workflows/gitleaks.yml:
 #   jobs:
 #     gitleaks:
-#       uses: javanix-portal/internal-ci/.github/workflows/gitleaks-scan.yml@main
+#       uses: javanix-portal/internal-ci/.github/workflows/gitleaks-scan.yml@v1
 # so the check is always named "gitleaks / scan". Bump the gitleaks version here, once.
 # The gitleaks CLI itself is free; gitleaks-action demands a licence key for repositories owned by an organization.
 # .gitleaks.toml in the root of the calling repository is picked up automatically (default ruleset otherwise).
