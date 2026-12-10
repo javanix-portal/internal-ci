@@ -12,6 +12,9 @@ Then:
 
 1. **Dependabot:** add the ecosystems the project uses to `.github/dependabot.yml` (maven, gradle, npm, docker; one entry
    per directory with a manifest). Group updates, as in `service-pinmap/.github/dependabot.yml`.
+   A Gradle app that uses `com.javanix.portal:*` also needs the `portal-libs` registry block (commented in the template; the
+   password is the organization's Dependabot secret `PORTAL_LIBS_PASSWORD`, shared with the repositories it is granted to:
+   add the new repository to that secret in the organization settings).
 2. **CODEOWNERS:** `* @davydov-vyacheslav` by default; use a team (`@javanix-portal/maintainers`) once there are more maintainers.
 3. **gitleaks:** nothing to do. The workflow calls the reusable `gitleaks-scan.yml` of `internal-ci` (the check is named
    `gitleaks / scan`; the gitleaks version is bumped only there). A project-specific allowlist goes to `.gitleaks.toml` in the
