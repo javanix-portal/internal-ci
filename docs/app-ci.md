@@ -127,7 +127,7 @@ callers move one by one. `v1` contains the workflows as they were at the tag: a 
 4. In `ci / static / static` check that the nested workflow ran (helm lint, kubeconform, the app's check).
 5. Push pinmap: same, plus `ci / tools-image` (shellcheck, `tools-tests.sh`, build and push of `pinmap-tools`).
 6. Push rwx: `smoke: false` and `publish-chart: false` keep what it did before; switch them on when the app is ready.
-7. Tag a release on `main` with `scripts/release.sh <product> ...` and check that `ci / release` pushed the chart and that
+7. Tag a release on `main` with `infrastructure/scripts/release.sh <product> ...` and check that `ci / release` pushed the chart and that
    the package `charts/<app>` is public (a new package is private by default).
 8. Update the required status checks of the branch protection to the new names (see above).
 

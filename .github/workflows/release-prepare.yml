@@ -1,0 +1,92 @@
+name: release-prepare
+
+# Reusable workflow, the first step of a release ("the Release button"): opens a pull request `release/<component>-<version>`
+# that does everything a release changes in one commit (scripts/ci/release.py prepare): the `## [Unreleased]` section of the
+# changelog becomes the entry of the new version, the version goes into the version files and into the README examples named
+# in .github/release.json. Merging it is the release: the tag and the GitHub Release come from the merged state (release-tag.yml,
+# or the publish workflow of a chart), never from a hand-pushed tag.
+#   on:
+#     workflow_dispatch:
+#       inputs:
+#         component: {type: choice, options: [web, identity, testkit], required: true}
+#         bump: {type: choice, options: [patch, minor, major], default: patch}
+#         version: {type: string, description: 'optional X.Y.Z instead of the bump'}
+#   jobs:
+#     prepare:
+#       uses: javanix-portal/internal-ci/.github/workflows/release-prepare.yml@v1
+#       with: {component: "${{ inputs.component }}", bump: "${{ inputs.bump }}", version: "${{ inputs.version }}"}
+#       secrets: {token: "${{ secrets.RELEASE_TOKEN }}"}
+# The token (a fine-grained token or a GitHub App token with contents and pull requests write) makes the pull request start the
+# CI checks: one opened with GITHUB_TOKEN does not. Running it twice for the same version is harmless: the branch exists.
+on:
+  workflow_call:
+    inputs:
+      component:
+        type: string
+        required: true
+      bump:
+        type: string
+        default: patch
+        description: patch, minor or major; ignored when version is given
+      version:
+        type: string
+        default: ''
+        description: the exact version X.Y.Z instead of the bump
+      config:
+        type: string
+        default: .github/release.json
+      base:
+        type: string
+        default: main
+      portal-ref:
+        type: string
+        default: v1
+        description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+    secrets:
+      token:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base }}
+          fetch-depth: 0
+          token: ${{ secrets.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: javanix-portal/internal-ci
+          ref: ${{ inputs.portal-ref }}
+          path: .portal-ci
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - name: Prepare the release and open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.token }}
+          COMPONENT: ${{ inputs.component }}
+          BUMP: ${{ inputs.bump }}
+          VERSION: ${{ inputs.version }}
+          CONFIG: ${{ inputs.config }}
+          BASE: ${{ inputs.base }}
+        run: |
+          if [ -n "$VERSION" ]; then set -- --version "$VERSION"; else set -- --bump "$BUMP"; fi
+          next=$(python3 .portal-ci/scripts/ci/release.py prepare --config "$CONFIG" --component "$COMPONENT" "$@")
+          branch="release/$COMPONENT-$next"
+          title="release($COMPONENT): $next"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            echo "::notice::the branch $branch exists already"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b "$branch"
+          git add -A -- . ':!.portal-ci'
+          git commit -q -m "$title"
+          git push origin "$branch"
+          gh pr create --base "$BASE" --head "$branch" --title "$title" \
+            --body "Release $COMPONENT $next: the changelog entry, the version files and the README examples, prepared by the release workflow. Merge it to release; the tag and the GitHub Release follow from the merged state."

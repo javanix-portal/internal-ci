@@ -1,0 +1,60 @@
+name: release-tag
+
+# Reusable workflow, the last step of a release for repositories whose publish workflow starts on a tag (libraries, apps):
+# on every push to main it asks scripts/ci/release.py which component has a changelog version that is newer than its latest
+# tag (the merged release pull request) and pushes the tag on that commit. The tag is therefore always made from a merged,
+# consistent state. The push needs the release token: a tag pushed with GITHUB_TOKEN would start no workflow.
+#   on: {push: {branches: [main]}}
+#   jobs:
+#     tag:
+#       uses: javanix-portal/internal-ci/.github/workflows/release-tag.yml@v1
+#       secrets: {token: "${{ secrets.RELEASE_TOKEN }}"}
+# A repository whose publish workflow runs on a merge to main (shared-helm-charts) does not use it.
+on:
+  workflow_call:
+    inputs:
+      config:
+        type: string
+        default: .github/release.json
+      portal-ref:
+        type: string
+        default: v1
+        description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+    secrets:
+      token:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: javanix-portal/internal-ci
+          ref: ${{ inputs.portal-ref }}
+          path: .portal-ci
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - name: Tag what the merged commit releases
+        env:
+          CONFIG: ${{ inputs.config }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 .portal-ci/scripts/ci/release.py pending --config "$CONFIG" > "$RUNNER_TEMP/pending.txt"
+          if [ ! -s "$RUNNER_TEMP/pending.txt" ]; then
+            echo "::notice::nothing to tag"
+            exit 0
+          fi
+          while read -r component version tag; do
+            echo "::notice::tagging $component $version as $tag"
+            git tag -a "$tag" -m "$component $version"
+            git push origin "$tag"
+          done < "$RUNNER_TEMP/pending.txt"
