@@ -30,11 +30,12 @@ The last job of the publish workflow of `shared-java-libs`, `shared-helm-charts`
 - skips a repository that is on that version or a newer one, or that has the branch (a second run is harmless); a prerelease is ignored;
 - when it fails in a repository it opens an issue there with the error and goes on with the others.
 The pull request is made with the token of the release GitHub App (so that the checks run on it). For the widgets, npm has to read the
-package on GitHub Packages: the workflow of `ui-widgets` passes its own `GITHUB_TOKEN`, which may read its own package (no personal token).
+package on GitHub Packages: the called workflow runs with the `GITHUB_TOKEN` of `ui-widgets` (the caller must allow `packages: read`), which may read
+the package it owns (no personal token). A failed run is repeated with Actions > `bump-widgets` in `ui-widgets`.
 You review the changelog of the release, let the checks run and merge.
 
 A release that was not offered (a repository added to the config later, a failed run) is caught up by hand: Actions >
-`bump-consumers-manual` > Run workflow (component and version; not for `widgets`, which needs the token of the `ui-widgets` workflow).
+`bump-consumers-manual` > Run workflow (component and version; for `widgets`: Actions > `bump-widgets` in `ui-widgets`, which has the token that may read its package).
 The App needs the permissions Contents, Pull requests and **Issues** (read and write); without Issues the token step fails with "The
 permissions requested are not granted to this installation" (also in the weekly audit).
 

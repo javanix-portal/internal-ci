@@ -2,7 +2,7 @@ name: bump-consumers-manual
 
 # Actions > bump-consumers-manual > Run workflow: opens the update pull requests of one released component by hand, for a release that
 # was not offered (a repository added to config/consumers.json later, or a failed run). Not for `widgets`: its pull requests need the
-# GITHUB_TOKEN of the ui-widgets workflow (npm reads its package on GitHub Packages), so run its release job again there or bump it by hand.
+# GITHUB_TOKEN of the ui-widgets repository (npm reads its package on GitHub Packages): use Actions > bump-widgets in ui-widgets.
 on:
   workflow_dispatch:
     inputs:
@@ -18,9 +18,13 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   bump:
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/bump-consumers.yml
     with:
       component: ${{ inputs.component }}

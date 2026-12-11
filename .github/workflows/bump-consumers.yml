@@ -4,12 +4,12 @@ name: bump-consumers
 # every repository that uses it (config/consumers.json, scripts/bump-consumers.py). Called by the publish workflow of the producer, last:
 #   bump-consumers:
 #     needs: [publish]
-#     permissions: {contents: read}
+#     permissions: {contents: read, packages: read}
 #     uses: javanix-portal/internal-ci/.github/workflows/bump-consumers.yml@v1
 #     with: {component: "web", version: "0.1.5", app-id: "${{ vars.RELEASE_APP_ID }}"}
-#     secrets: {app-private-key: "${{ secrets.RELEASE_APP_PRIVATE_KEY }}", package-token: "${{ secrets.GITHUB_TOKEN }}"}
-# package-token is needed only by the widgets (npm has to read its own package on GitHub Packages to rewrite package-lock.json: the
-# GITHUB_TOKEN of the ui-widgets workflow may). The release GitHub App writes the branches and the pull requests (a pull request made with
+#     secrets: {app-private-key: "${{ secrets.RELEASE_APP_PRIVATE_KEY }}"}
+# The caller must allow `packages: read`: for the widgets npm has to read the package on GitHub Packages to rewrite package-lock.json, and
+# the GITHUB_TOKEN of this called workflow (it is the caller repository's: ui-widgets owns the package) may; no personal token. The release GitHub App writes the branches and the pull requests (a pull request made with
 # GITHUB_TOKEN would start no checks). A prerelease and a component without consumers do nothing. Running it twice is harmless.
 on:
   workflow_call:
@@ -31,11 +31,10 @@ on:
     secrets:
       app-private-key:
         required: true
-      package-token:
-        required: false
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   bump:
@@ -70,7 +69,7 @@ jobs:
       - name: Open the pull requests
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          NODE_AUTH_TOKEN: ${{ secrets.package-token }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
           COMPONENT: ${{ inputs.component }}
           VERSION: ${{ inputs.version }}
         run: python3 .portal-ci/scripts/bump-consumers.py "$COMPONENT" "$VERSION"
