@@ -54,6 +54,14 @@ further step).
 - Secrets tab: **`RELEASE_APP_PRIVATE_KEY`** = the whole content of the `.pem` file (with the `-----BEGIN` and `-----END` lines).
   Repository access: All repositories. Then delete the downloaded file.
 
+**Private repositories (free plan):** the organization's variables and secrets reach public repositories only, so in a private one the job
+fails at `create-github-app-token` with "appId option is required". Set the same two values on the repository itself (Settings > Secrets and
+variables > Actions: variable `RELEASE_APP_ID`, secret `RELEASE_APP_PRIVATE_KEY`), or with `gh`:
+`gh variable set RELEASE_APP_ID --repo javanix-portal/<repo> --body <id>` and `gh secret set RELEASE_APP_PRIVATE_KEY --repo javanix-portal/<repo> < key.pem`.
+`scripts/new-repo.sh` does this for a new private repository when `RELEASE_APP_ID` and `RELEASE_APP_KEY_FILE` are exported. Keep the `.pem`
+somewhere safe (a password manager), since every private repository needs it once. A paid plan or a public repository avoids all this.
+The App must also be installed on the repository (it is, with "All repositories").
+
 **Rotation:** none is needed, the key does not expire. If it leaks or the owner changes: generate a new key on the App page, replace the
 secret, delete the old key there. A job that fails in `create-github-app-token` means the variable, the secret or the installation is
 missing (the repository is not covered, or the key was deleted).

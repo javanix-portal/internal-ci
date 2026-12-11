@@ -7,6 +7,10 @@
 #                         .github/release.json and .github/workflows/release.yml from templates/release/ for one component
 #                         (tag prefix `v`, changelog CHANGELOG.md) and a CHANGELOG.md with an empty `## [Unreleased]`, then pushes.
 #                         Right for a repository whose publish workflow starts on a tag (apps, libraries). Others: see the checklist.
+#
+# A PRIVATE repository does not get the organization's variables and secrets on the free plan, so the release GitHub App
+# (RELEASE_APP_ID, RELEASE_APP_PRIVATE_KEY) must be set on the repository itself. Export RELEASE_APP_ID and RELEASE_APP_KEY_FILE
+# (the path of the App's .pem) and this script does it; otherwise it only warns. Public repositories need nothing.
 set -euo pipefail
 
 usage() { echo "usage: new-repo.sh <name> [--public] [--release <component>]" >&2; exit 2; }
@@ -26,6 +30,16 @@ done
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 gh repo create "javanix-portal/$NAME" "$VIS" --template javanix-portal/internal-template --include-all-branches=false
 echo "created https://github.com/javanix-portal/$NAME"
+
+if [[ "$VIS" == --private ]]; then
+  if [[ -n "${RELEASE_APP_ID:-}" && -f "${RELEASE_APP_KEY_FILE:-}" ]]; then
+    gh variable set RELEASE_APP_ID --repo "javanix-portal/$NAME" --body "$RELEASE_APP_ID"
+    gh secret set RELEASE_APP_PRIVATE_KEY --repo "javanix-portal/$NAME" < "$RELEASE_APP_KEY_FILE"
+    echo "private repository: RELEASE_APP_ID and RELEASE_APP_PRIVATE_KEY set on the repository"
+  else
+    echo "warning: private repository: the organization's RELEASE_APP_ID / RELEASE_APP_PRIVATE_KEY do not reach it (free plan); set them on the repository (docs/release.md) or export RELEASE_APP_ID and RELEASE_APP_KEY_FILE and run again" >&2
+  fi
+fi
 
 if [[ -n "$COMPONENT" ]]; then
   WORK="$(mktemp -d)"
