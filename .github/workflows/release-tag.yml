@@ -3,12 +3,13 @@ name: release-tag
 # Reusable workflow, the last step of a release for repositories whose publish workflow starts on a tag (libraries, apps):
 # on every push to main it asks scripts/ci/release.py which component has a changelog version that is newer than its latest
 # tag (the merged release pull request) and pushes the tag on that commit. The tag is therefore always made from a merged,
-# consistent state. The push needs the release token: a tag pushed with GITHUB_TOKEN would start no workflow.
+# consistent state. The push uses a token of the release GitHub App (docs/release.md): a tag pushed with GITHUB_TOKEN would start no workflow.
 #   on: {push: {branches: [main]}}
 #   jobs:
 #     tag:
 #       uses: javanix-portal/internal-ci/.github/workflows/release-tag.yml@v1
-#       secrets: {token: "${{ secrets.RELEASE_TOKEN }}"}
+#       with: {app-id: "${{ vars.RELEASE_APP_ID }}"}
+#       secrets: {app-private-key: "${{ secrets.RELEASE_APP_PRIVATE_KEY }}"}
 # A repository whose publish workflow runs on a merge to main (shared-helm-charts) does not use it.
 on:
   workflow_call:
@@ -20,8 +21,12 @@ on:
         type: string
         default: v1
         description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+      app-id:
+        type: string
+        required: true
+        description: the id of the release GitHub App (the organization variable RELEASE_APP_ID)
     secrets:
-      token:
+      app-private-key:
         required: true
 
 permissions:
@@ -31,10 +36,16 @@ jobs:
   tag:
     runs-on: ubuntu-latest
     steps:
+      - id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.app-private-key }}
+          permission-contents: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          token: ${{ secrets.token }}
+          token: ${{ steps.app.outputs.token }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: javanix-portal/internal-ci

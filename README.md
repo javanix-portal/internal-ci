@@ -12,6 +12,7 @@ which cannot read a private repository.
 | `.github/workflows/release-prepare.yml`, `release-tag.yml` | the Release button: the pull request that makes a release, and the tag made from the merged state ([docs/release.md](docs/release.md)) |
 | `.github/workflows/gitleaks-scan.yml` | the one gitleaks job; the gitleaks version is bumped only here |
 | `scripts/ci/` | `version.sh`, `changelog.sh`, `image-smoke.sh`, `chart-static.sh`, `release.py` (what a release changes; tests `release_test.py`) |
+| `templates/release/` | the files that connect a repository to the Release button ([checklist](docs/release.md)) |
 | `scripts/new-repo.sh` | create a repository from [`internal-template`](https://github.com/javanix-portal/internal-template) ([docs/new-repository.md](docs/new-repository.md)) |
 
 Callers use `uses: javanix-portal/internal-ci/.github/workflows/<name>.yml@v1`; `portal-ref` (the ref the scripts are taken

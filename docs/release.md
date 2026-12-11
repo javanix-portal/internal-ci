@@ -32,14 +32,53 @@ highest of the latest tag `<tag-prefix>X.Y.Z` and the first `version-files` entr
 `version-files` is empty when the build takes the version from the tag (Gradle `-Pversion`, npm `npm version`). The choice list of
 the button is written in the repository's own `release.yml` (a manual workflow cannot build it from the config).
 
-## Setup (once per repository)
+## The release GitHub App (once per organization)
 
-- The secret **`RELEASE_TOKEN`** (Settings > Secrets and variables > Actions): a fine-grained token of the owner with Contents
-  and Pull requests write on the repository (or a GitHub App token). It is needed because a pull request opened and a tag
-  pushed with the default `GITHUB_TOKEN` start no other workflow: the CI checks would not run on the release pull request and
-  the tag would not start the publish workflow. One organization secret shared with the repositories works too.
-- "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General) is not needed with `RELEASE_TOKEN`.
-- The first release of a component that has no tag and no version file in the config needs the tag of the current version
-  made once by hand on the right commit (`release.py current` prints what the script believes).
+The pull request and the tag are made with a token of an organization-owned GitHub App, not with `GITHUB_TOKEN`: what a workflow
+does with `GITHUB_TOKEN` starts no other workflow, so the CI checks would not run on the release pull request and the tag would
+not start the publish workflow. An App has no expiry date, belongs to the organization (not to a person), and covers new
+repositories automatically.
+
+**Create it** (Organization settings > Developer settings > GitHub Apps > New GitHub App):
+- Name `javanix-portal-release` (any unique name), Homepage URL: the organization page. Webhook: uncheck **Active**.
+- Repository permissions: **Contents: Read and write**, **Pull requests: Read and write**; Metadata: Read-only is added by GitHub.
+  Nothing else (add **Workflows: Read and write** only if a release ever has to change files in `.github/workflows`).
+- Where can this GitHub App be installed: **Only on this account**.
+- Create it, then on its page: note the **App ID**, and under *Private keys* **Generate a private key** (a `.pem` file is downloaded).
+
+**Install it:** the App page > Install App > `javanix-portal` > **All repositories** (so that every new repository is covered with no
+further step).
+
+**Give the workflows the two values** (Organization settings > Secrets and variables > Actions):
+- Variables tab: **`RELEASE_APP_ID`** = the App ID. Repository access: All repositories.
+- Secrets tab: **`RELEASE_APP_PRIVATE_KEY`** = the whole content of the `.pem` file (with the `-----BEGIN` and `-----END` lines).
+  Repository access: All repositories. Then delete the downloaded file.
+
+**Rotation:** none is needed, the key does not expire. If it leaks or the owner changes: generate a new key on the App page, replace the
+secret, delete the old key there. A job that fails in `create-github-app-token` means the variable, the secret or the installation is
+missing (the repository is not covered, or the key was deleted).
+
+The organization setting "Allow GitHub Actions to create and approve pull requests" is not needed.
+
+## Connect a repository to the button (checklist)
+
+Nothing is needed at the organization level for a new repository (the App covers it). In the repository:
+
+1. **`.github/release.json`**: one entry per releasable component (copy `templates/release/release.json`). Decide, for each component,
+   - `tag-prefix`: `v` for a repository with one product, `<name>-v` when several share it;
+   - `changelog`: the file that holds its `## [Unreleased]` section;
+   - `version-files`: the files with the version number that the build reads (a `Chart.yaml`, a `gradle.properties`...), or `[]` when the
+     build takes the version from the tag (Gradle `-Pversion`, `npm version`, the image build of `app-ci`);
+   - `readme-examples`: every README line that shows the latest version (`{"file": "README.md", "prefix": "<the text before the number>"}`).
+2. **`.github/workflows/release.yml`** (copy `templates/release/release.yml`): the choice list of the components and, when the publish
+   workflow starts on a **tag**, the `tag` job (`release-tag.yml`); a publish that starts on a merge to `main` (a chart) needs no `tag` job.
+3. **The changelog** of each component gets an empty `## [Unreleased]` heading above the newest entry.
+4. Remove the old way: no `release-guard` is needed for a tag nobody pushes by hand, but it may stay as a backstop.
+5. Document the button in the repository's own README or `docs/publishing.md` and add the component names to this document's list.
+   A first release of a component with no tag and no version file in the config needs the tag of the current version once, by hand.
+
+Repositories on the button: `shared-java-libs` (identity, web, testkit; tag job), `shared-helm-charts` (portal-lib; publish on merge).
+Not yet: `ui-widgets` and the apps (`service-idp`, `service-skills`, `service-pinmap`, `service-rwx`), which still use
+`infrastructure/scripts/release.sh` (a tag push).
 
 Tests of the script: `python3 -m unittest scripts/ci/release_test.py`.

@@ -1,0 +1,48 @@
+name: release
+
+# The Release button: Actions > release > Run workflow. It opens the pull request that makes the release (the changelog entry from
+# `## [Unreleased]`, the versions in .github/release.json); merging it releases. Guide: internal-ci/docs/release.md.
+# A repository with one component can delete the `component` input and pass its name below.
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: what to release
+        type: choice
+        options: [NAME]
+        required: true
+      bump:
+        description: the kind of release (ignored when a version is given)
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      version:
+        description: optional exact version X.Y.Z instead of the bump
+        type: string
+        default: ''
+  # only when the publish workflow starts on a tag: the tag is made from the merged release pull request
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    uses: javanix-portal/internal-ci/.github/workflows/release-prepare.yml@v1
+    with:
+      component: ${{ inputs.component }}
+      bump: ${{ inputs.bump }}
+      version: ${{ inputs.version }}
+      app-id: ${{ vars.RELEASE_APP_ID }}
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+  tag:
+    if: ${{ github.event_name == 'push' }}
+    uses: javanix-portal/internal-ci/.github/workflows/release-tag.yml@v1
+    with:
+      app-id: ${{ vars.RELEASE_APP_ID }}
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

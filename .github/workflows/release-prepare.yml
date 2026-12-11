@@ -14,10 +14,14 @@ name: release-prepare
 #   jobs:
 #     prepare:
 #       uses: javanix-portal/internal-ci/.github/workflows/release-prepare.yml@v1
-#       with: {component: "${{ inputs.component }}", bump: "${{ inputs.bump }}", version: "${{ inputs.version }}"}
-#       secrets: {token: "${{ secrets.RELEASE_TOKEN }}"}
-# The token (a fine-grained token or a GitHub App token with contents and pull requests write) makes the pull request start the
-# CI checks: one opened with GITHUB_TOKEN does not. Running it twice for the same version is harmless: the branch exists.
+#       with:
+#         component: ${{ inputs.component }}
+#         bump: ${{ inputs.bump }}
+#         version: ${{ inputs.version }}
+#         app-id: ${{ vars.RELEASE_APP_ID }}
+#       secrets: {app-private-key: "${{ secrets.RELEASE_APP_PRIVATE_KEY }}"}
+# The release GitHub App of the organization (docs/release.md) makes the token that opens the pull request: one opened with
+# GITHUB_TOKEN would not start the CI checks. Running it twice for the same version is harmless: the branch exists.
 on:
   workflow_call:
     inputs:
@@ -42,8 +46,12 @@ on:
         type: string
         default: v1
         description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+      app-id:
+        type: string
+        required: true
+        description: the id of the release GitHub App (the organization variable RELEASE_APP_ID)
     secrets:
-      token:
+      app-private-key:
         required: true
 
 permissions:
@@ -53,11 +61,18 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     steps:
+      - id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.app-private-key }}
+          permission-contents: write
+          permission-pull-requests: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.base }}
           fetch-depth: 0
-          token: ${{ secrets.token }}
+          token: ${{ steps.app.outputs.token }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: javanix-portal/internal-ci
@@ -67,7 +82,7 @@ jobs:
           persist-credentials: false
       - name: Prepare the release and open the pull request
         env:
-          GH_TOKEN: ${{ secrets.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           COMPONENT: ${{ inputs.component }}
           BUMP: ${{ inputs.bump }}
           VERSION: ${{ inputs.version }}
