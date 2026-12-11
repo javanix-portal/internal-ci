@@ -1,27 +1,31 @@
 #!/usr/bin/env bash
 # Create a repository of the organization from the template repository javanix-portal/internal-template (CODEOWNERS,
 # Dependabot, the gitleaks workflow, CLAUDE.md). Needs an authenticated gh; the template repository must be marked as a template.
-#   scripts/new-repo.sh <name> [--public] [--release <component>]       private by default
+#   scripts/new-repo.sh <name> [--public] [--release <component>] [--profile <profile>]       private by default
 #
 # --release <component>   also connects the repository to the Release button (internal-ci/docs/release.md): writes
 #                         .github/release.json and .github/workflows/release.yml from templates/release/ for one component
 #                         (tag prefix `v`, changelog CHANGELOG.md) and a CHANGELOG.md with an empty `## [Unreleased]`, then pushes.
 #                         Right for a repository whose publish workflow starts on a tag (apps, libraries). Others: see the checklist.
 #
+# --profile <profile>     the set of required status checks of the branch ruleset (config/repo-settings.json, default `baseline`: only the gitleaks check);
+#                         the other settings of the organization (squash merge, rulesets, security) are applied by repo-settings.py at the end.
+#
 # A PRIVATE repository does not get the organization's variables and secrets on the free plan, so the release GitHub App
 # (RELEASE_APP_ID, RELEASE_APP_PRIVATE_KEY) must be set on the repository itself. Export RELEASE_APP_ID and RELEASE_APP_KEY_FILE
 # (the path of the App's .pem) and this script does it; otherwise it only warns. Public repositories need nothing.
 set -euo pipefail
 
-usage() { echo "usage: new-repo.sh <name> [--public] [--release <component>]" >&2; exit 2; }
+usage() { echo "usage: new-repo.sh <name> [--public] [--release <component>] [--profile <profile>]" >&2; exit 2; }
 NAME=${1:-}; [[ -n "$NAME" && "$NAME" != --* ]] || usage
 shift
-VIS=--private; COMPONENT=""
+VIS=--private; COMPONENT=""; PROFILE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --public) VIS=--public ;;
     --private) VIS=--private ;;
     --release) COMPONENT=${2:-}; [[ -n "$COMPONENT" ]] || usage; shift ;;
+    --profile) PROFILE=${2:-}; [[ -n "$PROFILE" ]] || usage; shift ;;
     *) usage ;;
   esac
   shift
@@ -60,5 +64,8 @@ if [[ -n "$COMPONENT" ]]; then
   echo "release button: connected (component $COMPONENT); the first release needs no tag: 0.0.0 -> 0.1.0 with minor"
   echo "clone: $WORK/$NAME"
 fi
+
+# last: the rulesets would ask for a pull request for the pushes above
+python3 "$HERE/scripts/repo-settings.py" "$NAME" ${PROFILE:+--profile "$PROFILE"} || echo "warning: some organization settings failed (see above); rerun scripts/repo-settings.py $NAME" >&2
 
 echo "next: add the project's ecosystems to .github/dependabot.yml, set the required status checks of the branch protection, see internal-ci/docs/new-repository.md"

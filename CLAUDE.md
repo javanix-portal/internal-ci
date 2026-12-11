@@ -18,3 +18,17 @@ Dependabot is how the apps get new versions of the portal's libraries and of `po
 - An app whose chart depends on `portal-lib` needs the `helm` ecosystem on `/deploy/chart`; an image with a digest in `tag:` of `values.yaml` goes under `ignore` (the helm updater fails on it) and is bumped by hand.
 - `@javanix-portal/widgets` stays under `ignore` in the npm entry (GitHub Packages needs a token).
 - After changing a `dependabot.yml`, use "Check for updates" and read the run; the required status checks of the branch protection must use the names that really arrive (`ci / backend`...), or every pull request waits forever.
+
+## Repository settings
+
+Read `docs/repo-settings.md`. The rules (squash only with the PR title and body, delete branch on merge, ruleset "main protection" with a code-owner review and the required checks of the profile, ruleset "tag protection", private vulnerability reporting, Dependabot alerts, secret scanning, read-only token) are code: `config/repo-settings.json` + `scripts/repo-settings.py`; `new-repo.sh` runs it last. Rules for me:
+- Never change a repository's settings by hand-made API calls or advice to click in the UI without also changing the config; the config is the source of truth.
+- A new repository starts on profile `baseline` (gitleaks only); when it gets workflows, add its profile and its real check names (from a recent pull request) to the config. A required check that does not run on every pull request blocks them all.
+- Open items are in `TODO.md` (direct pushes to `main` are still allowed on purpose; the helm repository has no tag ruleset yet).
+
+## Which language for a script (decided 2026-12-11)
+
+- **Python 3, standard library only** (plus `gh` called through `subprocess`, never a pip package) for a script that builds or reads JSON, or has conditions beyond a few lines: `scripts/ci/release.py`, `scripts/repo-settings.py`. It gets unit tests (`unittest`, no network: the `gh` call is replaced in tests) that run in `ci.yml`, and a `--dry-run` when it changes something.
+- **POSIX `sh` or `bash`** for a thin wrapper around commands (git, gh, docker, helm): `scripts/new-repo.sh`, `tag-release.sh`, `smoke-new-repo.sh`, `scripts/ci/*.sh`. Shellchecked (`ci.yml`), `bash -n` at least.
+- `gh` is the HTTP client for the GitHub API (`gh api`); do not hand-write curl with tokens. `jq` is not assumed to be installed (it is not on macOS by default).
+- Do not rewrite one into the other without being asked.

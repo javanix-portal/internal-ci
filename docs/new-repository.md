@@ -22,7 +22,7 @@ Then:
 3. **gitleaks:** nothing to do. The workflow calls the reusable `gitleaks-scan.yml` of `internal-ci` (the check is named
    `gitleaks / scan`; the gitleaks version is bumped only there). A project-specific allowlist goes to `.gitleaks.toml` in the
    repository root (see `service-idp`). Do not copy the gitleaks step into other workflows.
-4. **Branch protection** (Settings > Branches): the required status checks must be the names that really arrive (`ci / backend`, `ci / frontend`, `ci / image`,
+4. **Branch protection** is the ruleset of `scripts/repo-settings.py` (`new-repo.sh` applies it with the profile `baseline`; docs/repo-settings.md). The required status checks must be the names that really arrive (`ci / backend`, `ci / frontend`, `ci / image`,
    `gitleaks / scan`...: the job name of the caller's workflow, then the job of the reusable one). A name from before a workflow was
    renamed waits forever ("Expected") and blocks every pull request, the release pull request included.
 5. Check that the repository is covered by the organization rulesets (once they exist).

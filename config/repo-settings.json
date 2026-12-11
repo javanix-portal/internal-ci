@@ -1,0 +1,73 @@
+{
+  "org": "javanix-portal",
+  "release-app-id": 6163539,
+  "default-profile": "baseline",
+
+  "repository": {
+    "allow_squash_merge": true,
+    "allow_merge_commit": false,
+    "allow_rebase_merge": false,
+    "squash_merge_commit_title": "PR_TITLE",
+    "squash_merge_commit_message": "PR_BODY",
+    "delete_branch_on_merge": true,
+    "allow_auto_merge": true,
+    "allow_update_branch": true,
+    "has_wiki": false,
+    "has_projects": false
+  },
+
+  "security": {
+    "private_vulnerability_reporting": true,
+    "dependabot_alerts": true,
+    "dependabot_security_updates": true,
+    "secret_scanning": true,
+    "secret_scanning_push_protection": true
+  },
+
+  "actions": {
+    "default_workflow_permissions": "read",
+    "can_approve_pull_request_reviews": false
+  },
+
+  "main-protection": {
+    "required_approving_review_count": 1,
+    "require_code_owner_review": true,
+    "dismiss_stale_reviews_on_push": true,
+    "required_review_thread_resolution": true,
+    "bypass_mode": "always"
+  },
+
+  "tag-protection": {
+    "patterns": ["refs/tags/v*", "refs/tags/*-v*"]
+  },
+
+  "profiles": {
+    "baseline": ["gitleaks / scan"],
+    "app": ["ci / changes", "ci / openapi", "ci / backend", "ci / frontend", "ci / image", "gitleaks / scan"],
+    "idp": ["chart", "image", "codeql", "trivy", "gitleaks / scan"],
+    "java-lib": ["build", "gitleaks / scan"],
+    "chart-lib": ["lint", "gitleaks / scan"],
+    "widgets": ["verify", "gitleaks / scan"],
+    "platform": ["charts", "scripts", "workflows", "codeql", "trivy", "gitleaks / scan"],
+    "ci-tooling": ["scripts", "workflows", "gitleaks / scan"]
+  },
+
+  "repos": {
+    "service-skills": {"profile": "app"},
+    "service-pinmap": {"profile": "app"},
+    "service-rwx": {"profile": "app"},
+    "service-idp": {"profile": "idp"},
+    "shared-java-libs": {"profile": "java-lib"},
+    "shared-helm-charts": {"profile": "chart-lib", "tag-protection": false},
+    "ui-widgets": {"profile": "widgets"},
+    "infrastructure": {"profile": "platform"},
+    "internal-ci": {"profile": "ci-tooling"},
+    "internal-template": {"profile": "baseline"},
+    ".github": {"profile": "baseline"}
+  },
+
+  "organization": {
+    "default_repository_permission": "none",
+    "members_can_create_repositories": false
+  }
+}

@@ -46,6 +46,10 @@ for f in .github/release.json .github/workflows/release.yml .github/workflows/gi
 done
 ok "baseline and Release button files are there"
 
+gh api "repos/$R/rulesets" --jq '.[].name' | grep -qx 'main protection' || fail "the ruleset 'main protection' was not applied (scripts/repo-settings.py)"
+gh api "repos/$R" --jq '.allow_squash_merge and (.allow_merge_commit|not) and .delete_branch_on_merge' | grep -qx true || fail "the merge settings were not applied"
+ok "organization settings applied (ruleset, squash only, delete branch on merge)"
+
 wait_run release.yml
 ok "release (push to main): green, so the App token step works with the organization's variable and secret"
 wait_run gitleaks.yml

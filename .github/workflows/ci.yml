@@ -21,6 +21,8 @@ jobs:
       - run: sh scripts/ci/changelog-test.sh
       # what a release changes (scripts/ci/release.py)
       - run: python3 -m unittest scripts/ci/release_test.py
+      # the organization's repository settings (scripts/repo-settings.py, config/repo-settings.json)
+      - run: python3 -m unittest scripts/ci/repo_settings_test.py
       - name: Shellcheck of the shared CI scripts
         run: docker run --rm -v "$PWD":/mnt -w /mnt koalaman/shellcheck:v0.10.0 -x --source-path=SCRIPTDIR scripts/ci/*.sh
   # the reusable workflows are called by every repository: lint them (with shellcheck of the run steps)
