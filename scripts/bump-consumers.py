@@ -97,7 +97,7 @@ def bump_one(org, comp, component, version, consumer, workdir):
     if kind == "helm":
         run(["helm", "dependency", "update", os.path.join(path, consumer["dir"])])
     elif kind == "npm":
-        run(["npm", "install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund", f"{comp['package']}@{version}"],
+        run(["npm", "install", "--package-lock-only", "--save-exact", "--ignore-scripts", "--no-audit", "--no-fund", f"{comp['package']}@{version}"],
             cwd=os.path.join(path, consumer["dir"]))
     run(["git", "config", "user.name", "github-actions[bot]"], cwd=path)
     run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], cwd=path)
