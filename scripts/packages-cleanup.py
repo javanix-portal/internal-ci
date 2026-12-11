@@ -93,7 +93,7 @@ def main():
     p.add_argument("--delete", action="store_true", help="really delete (default: only print the plan)")
     p.add_argument("-v", "--verbose", action="store_true", help="also list the kept versions and why they are kept")
     a = p.parse_args()
-    names = a.packages or [x["name"] for x in paged(f"orgs/{ORG}/packages?package_type=container")]
+    names = a.packages or [x["name"] for x in paged(f"orgs/{ORG}/packages?package_type=container") if not x["name"].startswith("deleted_")]
     failed = 0
     for name in names:
         enc = urllib.parse.quote(name, safe="")
