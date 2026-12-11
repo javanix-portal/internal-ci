@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Create a repository of the organization from the template repository javanix-portal/internal-template (CODEOWNERS,
-# Dependabot, the gitleaks workflow, CLAUDE.md). Needs an authenticated gh; the template repository must be marked as a template.
+# Renovate, the gitleaks workflow, CLAUDE.md). Needs an authenticated gh; the template repository must be marked as a template.
 #   scripts/new-repo.sh <name> [--public] [--release <component>] [--profile <profile>]       private by default
 #
 # --release <component>   also connects the repository to the Release button (internal-ci/docs/release.md): writes
@@ -68,4 +68,4 @@ fi
 # last: the rulesets would ask for a pull request for the pushes above
 python3 "$HERE/scripts/repo-settings.py" "$NAME" ${PROFILE:+--profile "$PROFILE"} || echo "warning: some organization settings failed (see above); rerun scripts/repo-settings.py $NAME" >&2
 
-echo "next: add the project's ecosystems to .github/dependabot.yml, set the required status checks of the branch protection, see internal-ci/docs/new-repository.md"
+echo "next: Renovate needs nothing (renovate.json is in the repository); set the profile and the required status checks of the branch protection when the workflows exist, see internal-ci/docs/new-repository.md"

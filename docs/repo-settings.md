@@ -18,7 +18,7 @@ python3 scripts/repo-settings.py --org                 # organization-level defa
 - **Ruleset "main protection"** (default branch): pull request required, **1 approval and a review of the code owner** (`CODEOWNERS`), stale
   approvals dismissed on a new push, conversations resolved, linear history, no force push, no deletion, and the **required status checks of the
   repository's profile**. The organization owner **bypasses** it ("always"), which today also allows a direct push (see `TODO.md`: block it).
-  The release pull requests (opened by the release App) and Dependabot's are approved by you, as they are another account.
+  The release pull requests (opened by the release App) and the dependency update pull requests of Renovate are approved by you, as they are another account.
 - **Ruleset "tag protection"** (`v*`, `*-v*`): only the owner and the release GitHub App may create, move or delete release tags (nobody
   pushes a tag by hand). The release App is the bypass actor (`release-app-id` in the config; the same ID as the organization variable `RELEASE_APP_ID`); without it
   the release workflow could not make its tags, so the ruleset is skipped when the ID is missing. Off for `shared-helm-charts`, whose publish workflow makes the tag with `GITHUB_TOKEN` (`TODO.md`).

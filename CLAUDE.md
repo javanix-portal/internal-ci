@@ -11,13 +11,13 @@ Read `docs/release.md` before touching or connecting anything. Rules:
 - The token is the organization's release GitHub App (variable `RELEASE_APP_ID`, secret `RELEASE_APP_PRIVATE_KEY`, installed on all repositories): nothing per repository for a public one; a PRIVATE repository on the free plan gets no organization variables or secrets, so `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY` must be set on the repository itself (`docs/release.md`). `GITHUB_TOKEN` cannot be used, it starts no workflow.
 - On the button (since 2026-12-11): `shared-java-libs`, `shared-helm-charts`, `ui-widgets`, `service-idp`, `-skills`, `-pinmap`, `-rwx`. The old `infrastructure/scripts/release.sh` is deleted.
 
-## Dependabot (every repository)
+## Dependency updates (Renovate, every repository)
 
-Dependabot is how the apps get new versions of the portal's libraries and of `portal-lib`; nothing here pushes bumps to consumers. Rules (template: `../internal-template/.github/dependabot.yml`):
-- A Gradle app that uses `com.javanix.portal:*` needs the `portal-libs` registry (Maven repository on Pages, throw-away credentials from the organization Dependabot secret `PORTAL_LIBS_PASSWORD`) and the group `portal-libs` (`com.javanix.portal*`, first in the list). Without the registry the whole gradle update fails with "private package registry".
-- An app whose chart depends on `portal-lib` needs the `helm` ecosystem on `/deploy/chart`; an image with a digest in `tag:` of `values.yaml` goes under `ignore` (the helm updater fails on it) and is bumped by hand.
-- `@javanix-portal/widgets` stays under `ignore` in the npm entry (GitHub Packages needs a token).
-- After changing a `dependabot.yml`, use "Check for updates" and read the run; the required status checks of the branch protection must use the names that really arrive (`ci / backend`...), or every pull request waits forever.
+Read `docs/renovate.md`. Renovate (the hosted Mend app) opens the update pull requests; the shared config is `default.json` in the root of this repository, each repository has a `renovate.json` that only extends it (`github>javanix-portal/internal-ci`). Dependabot version updates are not used (no `.github/dependabot.yml`; alerts and security updates stay on). Rules for me:
+- A rule for a dependency, a group or a manager goes into `default.json`, not into one repository's `renovate.json`, unless it is specific to that repository. Check it with `npx --yes --package renovate -- renovate-config-validator default.json`; a mistake there reaches every repository at once (no `@v1` for a preset).
+- Our own libraries (`com.javanix.portal:**`, Pages Maven repository) and `portal-lib` (OCI chart) are updated by Renovate with no credentials and no secret. `@javanix-portal/widgets` and `javanix-portal/internal-ci` are disabled on purpose.
+- A new repository gets `renovate.json` from the template; never add `dependabot.yml` back.
+- The required status checks of the branch protection must use the names that really arrive (`ci / backend`...), or every update pull request waits forever.
 
 ## Repository settings
 

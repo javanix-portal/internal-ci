@@ -1,0 +1,116 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "The shared Renovate config of every javanix-portal repository (internal-ci/docs/renovate.md). A repository's renovate.json only extends it: {\"extends\": [\"github>javanix-portal/internal-ci\"]}.",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    "helpers:pinGitHubActionDigestsToSemver",
+    ":semanticCommitsDisabled"
+  ],
+  "timezone": "UTC",
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "prConcurrentLimit": 6,
+  "prHourlyLimit": 4,
+  "labels": [
+    "dependencies"
+  ],
+  "commitMessagePrefix": "build(deps):",
+  "commitMessageLowerCase": "never",
+  "rebaseWhen": "conflicted",
+  "packageRules": [
+    {
+      "description": "Actions: one pull request",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "github actions"
+    },
+    {
+      "description": "Docker base images: one pull request (digest pins are kept up to date)",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchManagers": [
+        "dockerfile",
+        "helm-values",
+        "docker-compose",
+        "kubernetes"
+      ],
+      "groupName": "container images"
+    },
+    {
+      "description": "npm and Gradle: minor and patch updates together, a major one alone",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "npm minor and patch"
+    },
+    {
+      "matchManagers": [
+        "gradle",
+        "gradle-wrapper",
+        "maven"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "backend minor and patch"
+    },
+    {
+      "description": "Spring Boot and Spring Modulith move together",
+      "matchManagers": [
+        "gradle",
+        "maven"
+      ],
+      "matchPackageNames": [
+        "org.springframework**",
+        "io.spring**",
+        "org.springframework.boot**",
+        "org.springframework.modulith**"
+      ],
+      "groupName": "spring"
+    },
+    {
+      "description": "The portal's own Java libraries (identity, web, testkit) are pinned together: one pull request. Their Maven repository is on GitHub Pages and needs no credentials.",
+      "matchPackageNames": [
+        "com.javanix.portal:**"
+      ],
+      "registryUrls": [
+        "https://javanix-portal.github.io/shared-java-libs/maven"
+      ],
+      "groupName": "portal libs"
+    },
+    {
+      "description": "portal-lib: the library chart of the apps (an OCI chart on GHCR), a pull request of its own",
+      "matchPackageNames": [
+        "portal-lib"
+      ],
+      "matchManagers": [
+        "helmv3"
+      ],
+      "groupName": "portal-lib chart"
+    },
+    {
+      "description": "@javanix-portal/widgets is on GitHub Packages, which needs a token Renovate does not have: bumped by hand",
+      "matchPackageNames": [
+        "@javanix-portal/widgets"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The reusable workflows of internal-ci are called on a moving major tag (@v1) on purpose: never pinned, never bumped",
+      "matchPackageNames": [
+        "javanix-portal/internal-ci"
+      ],
+      "pinDigests": false,
+      "enabled": false
+    }
+  ]
+}
