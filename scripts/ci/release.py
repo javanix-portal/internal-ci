@@ -4,7 +4,8 @@
   release.py prepare --component C (--bump patch|minor|major | --version X.Y.Z) [--config F] [--date YYYY-MM-DD]
       Edits the working tree for the next release of component C: the changelog heading `## [Unreleased]` becomes
       `## [X.Y.Z] (date)` (a fresh empty Unreleased is put above it), the version is written into the `version-files`
-      and into the `readme-examples`. Prints the new version. Fails when Unreleased is missing or empty.
+      and into the `readme-examples`. Prints the new version. An empty or missing Unreleased still releases: the entry then
+      says "No changes were recorded for this release." (a warning goes to stderr).
   release.py pending [--config F]
       Prints `component version tag` for every component whose newest changelog version is newer than its latest tag
       (the release commit has been merged and the tag is not made yet). Used by the workflow that makes the tags.
@@ -89,20 +90,31 @@ def write_version(entry, version):
     open(entry["file"], "w").write(new)
 
 
+EMPTY_NOTE = "- No changes were recorded for this release."
+
+
 def release_changelog(path, version, date):
+    """`## [Unreleased]` becomes the entry of the version; an empty or missing section still releases, with a note saying so."""
     try:
         lines = open(path).read().split("\n")
     except OSError as e:
         die(f"cannot read {path}: {e}")
     start = next((i for i, l in enumerate(lines) if re.match(r"^##\s+\[?Unreleased\]?\s*$", l, re.I)), None)
     if start is None:
-        die(f"{path} has no '## [Unreleased]' section: write the notes of the release there")
+        # no Unreleased heading: the entry goes above the newest version (or at the end of a changelog without entries)
+        start = next((i for i, l in enumerate(lines) if l.startswith("## ")), len(lines))
+        lines[start:start] = ["## [Unreleased]", ""]
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
     body = [l for l in lines[start + 1:end] if l.strip() and not l.startswith("#")]
+    heading = ["## [Unreleased]", "", f"## [{version}] ({date})"]
     if not body:
-        die(f"the '## [Unreleased]' section of {path} is empty: write the notes of the release there")
-    lines[start:start + 1] = ["## [Unreleased]", "", f"## [{version}] ({date})"]
-    open(path, "w").write("\n".join(lines))
+        heading += ["", EMPTY_NOTE]
+        print(f"warning: no notes under Unreleased in {path}: the entry says so", file=sys.stderr)
+    lines[start:start + 1] = heading
+    text = "\n".join(lines)
+    if not text.endswith("\n"):
+        text += "\n"
+    open(path, "w").write(text)
 
 
 def top_changelog_version(path):

@@ -8,7 +8,7 @@ nothing is edited by hand and no tag is pushed by hand. The tag is an output of 
 2. **Press the button:** Actions > `release` > Run workflow: the component, the bump (`patch`, `minor`, `major`) or an exact version.
    The workflow `release-prepare.yml` runs `scripts/ci/release.py prepare` and opens the pull request `release/<component>-<version>`
    with one commit: `## [Unreleased]` became `## [X.Y.Z] (date)` (an empty Unreleased is put above it), the version is in the
-   `version-files` and in the `readme-examples`. It fails, without a pull request, when Unreleased is missing or empty, when the
+   `version-files` and in the `readme-examples`. An empty or missing Unreleased does not stop it: the entry says "No changes were recorded for this release." It fails, without a pull request, when the
    version is not newer than the current one, or when a file or a prefix of the config is not found.
 3. **Review and merge** the pull request. The merge is the release:
    - a repository whose publish workflow starts on a tag (`shared-java-libs`): on the push to `main`, `release-tag.yml` finds the
@@ -79,8 +79,7 @@ Nothing is needed at the organization level for a new repository (the App covers
 
 Repositories on the button: `shared-java-libs` (identity, web, testkit; tag job), `shared-helm-charts` (portal-lib; publish on merge),
 `ui-widgets` (widgets), `service-idp` (idp), `service-skills` (skills), `service-pinmap` (pinmap), `service-rwx` (rwx); all but the chart
-repository publish on a tag, so they have the `tag` job. `infrastructure/scripts/release.sh` is the old tag-push script; it is kept only
-until one app has been released through the button, then it is deleted.
+repository publish on a tag, so they have the `tag` job.
 
 ## Releasing internal-ci itself
 

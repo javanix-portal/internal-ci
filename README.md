@@ -21,7 +21,7 @@ from) defaults to `v1`: keep it equal to the ref of the `uses` line. `v1` is a m
 `main`, tested, then `v1` is moved to it (`git tag -f -a v1 -m "internal-ci v1" <commit> && git push origin v1 --force`; also tag
 the exact release `v1.x.y`). A breaking change of the inputs is `v2`. Test an unreleased change from a branch (see the guide).
 
-Local use: check this repository out next to the others (`../internal-ci`); `infrastructure/scripts/release.sh` (apps, `ui-widgets`) and the apps'
+Local use: check this repository out next to the others (`../internal-ci`); the apps'
 chart checks read the scripts from there.
 
 Tests: `sh scripts/ci/version-test.sh`, `changelog-test.sh`; `python3 -m unittest scripts/ci/release_test.py`.

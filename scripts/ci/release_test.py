@@ -65,11 +65,16 @@ class Release(unittest.TestCase):
         self.run_release("prepare", "--component", "web", "--version", "0.1.2", ok=False)
         self.assertEqual(self.run_release("prepare", "--component", "web", "--version", "1.0.0"), "1.0.0")
 
-    def test_empty_or_missing_unreleased_fails(self):
+    def test_empty_or_missing_unreleased_still_releases(self):
         open("web/CHANGELOG.md", "w").write("# C\n\n## [Unreleased]\n\n## 0.1.2 (x)\n\n- Old.\n")
-        self.run_release("prepare", "--component", "web", "--bump", "patch", ok=False)
-        open("web/CHANGELOG.md", "w").write("# C\n\n## 0.1.2 (x)\n\n- Old.\n")
-        self.run_release("prepare", "--component", "web", "--bump", "patch", ok=False)
+        self.assertEqual(self.run_release("prepare", "--component", "web", "--bump", "patch", "--date", "2026-12-10"), "0.1.3")
+        cl = open("web/CHANGELOG.md").read()
+        self.assertIn("## [Unreleased]\n\n## [0.1.3] (2026-12-10)\n\n- No changes were recorded for this release.\n\n## 0.1.2 (x)", cl)
+        open("chart/CHANGELOG.md", "w").write("# C\n\n## 0.1.2 (x)\n\n- Old.\n")
+        self.assertEqual(self.run_release("prepare", "--component", "chart", "--bump", "patch", "--date", "2026-12-10"), "0.3.2")
+        cl = open("chart/CHANGELOG.md").read()
+        self.assertIn("## [Unreleased]\n\n## [0.3.2] (2026-12-10)\n\n- No changes were recorded for this release.\n\n## 0.1.2 (x)", cl)
+        self.assertEqual(self.run_release("pending"), "web 0.1.3 web-v0.1.3")
 
     def test_missing_prefix_fails(self):
         open("README.md", "w").write("nothing here\n")

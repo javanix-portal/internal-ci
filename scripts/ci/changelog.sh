@@ -1,6 +1,6 @@
 #!/bin/sh
 # The one definition of "the changelog has an entry for this version" (Keep a Changelog headings: `## [X.Y.Z]`, optionally
-# followed by a date). Used by the release workflows, by scripts/release.sh and by hand.
+# followed by a date). Used by the release workflows and by hand.
 #
 #   changelog.sh check <version> [file]   exit 1 unless the file has a non-empty section for the version
 #   changelog.sh notes <version> [file]   print that section (without its heading), the text of the GitHub Release

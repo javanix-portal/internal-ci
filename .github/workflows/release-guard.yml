@@ -3,7 +3,7 @@ name: release-guard
 # Reusable workflow: the gates of a release tag, run first, before anything is built or published:
 #   - the tag is vX.Y.Z or <module>-vX.Y.Z (a prerelease suffix, -rc.1, is allowed);
 #   - it points at a commit of main (a tag on a branch would publish unreviewed code);
-#   - the changelog has a non-empty entry for its version (scripts/ci/changelog.sh, also run by scripts/release.sh).
+#   - the changelog has a non-empty entry for its version (scripts/ci/changelog.sh).
 # Called by every repository that releases on a tag (the apps through app-ci.yml), and gated on by the publishing job:
 #   jobs:
 #     guard:
