@@ -41,7 +41,7 @@ wait_run() {
 "$HERE/new-repo.sh" "$NAME" --public --release test
 ok "repository created: https://github.com/$R"
 
-for f in .github/release.json .github/workflows/release.yml .github/workflows/gitleaks.yml renovate.json .github/CODEOWNERS CLAUDE.md CHANGELOG.md; do
+for f in .github/release.json .github/workflows/release.yml .github/workflows/gitleaks.yml .github/dependabot.yml .github/CODEOWNERS CLAUDE.md CHANGELOG.md; do
   gh api "repos/$R/contents/$f" --silent 2>/dev/null || fail "missing file $f in the new repository"
 done
 ok "baseline and Release button files are there"

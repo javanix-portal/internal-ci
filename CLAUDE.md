@@ -11,12 +11,13 @@ Read `docs/release.md` before touching or connecting anything. Rules:
 - The token is the organization's release GitHub App (variable `RELEASE_APP_ID`, secret `RELEASE_APP_PRIVATE_KEY`, installed on all repositories): nothing per repository for a public one; a PRIVATE repository on the free plan gets no organization variables or secrets, so `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY` must be set on the repository itself (`docs/release.md`). `GITHUB_TOKEN` cannot be used, it starts no workflow.
 - On the button (since 2026-12-11): `shared-java-libs`, `shared-helm-charts`, `ui-widgets`, `service-idp`, `-skills`, `-pinmap`, `-rwx`. The old `infrastructure/scripts/release.sh` is deleted.
 
-## Dependency updates (Renovate, every repository)
+## Dependency updates (Dependabot + the fan-out of the release workflows, every repository)
 
-Read `docs/renovate.md`. Renovate (the hosted Mend app) opens the update pull requests; the shared config is `default.json` in the root of this repository, each repository has a `renovate.json` that only extends it (`github>javanix-portal/internal-ci`). Dependabot version updates are not used (no `.github/dependabot.yml`; alerts and security updates stay on). Rules for me:
-- A rule for a dependency, a group or a manager goes into `default.json`, not into one repository's `renovate.json`, unless it is specific to that repository. Check it with `npx --yes --package renovate -- renovate-config-validator default.json`; a mistake there reaches every repository at once (no `@v1` for a preset).
-- Our own libraries (`com.javanix.portal:**`, Pages Maven repository) and `portal-lib` (OCI chart) are updated by Renovate with no credentials and no secret. `@javanix-portal/widgets` and `javanix-portal/internal-ci` are disabled on purpose.
-- A new repository gets `renovate.json` from the template; never add `dependabot.yml` back.
+Read `docs/dependencies.md`. Third-party dependencies: Dependabot (`.github/dependabot.yml`). Our own components (identity, web, testkit, `portal-lib`, `@javanix-portal/widgets`): the producer's publish workflow ends with `bump-consumers`, which opens a pull request in each repository listed in `config/consumers.json` (Dependabot cannot read an OCI chart, returned an empty latest version for our libraries and has no token for GitHub Packages). Rules for me:
+- **A repository that uses a shared component must be in `config/consumers.json`.** When I create or connect a repository, or add a dependency on a component, I add it there (and check `dependabot.yml` has the registry and the `ignore` entries), in the same change. A weekly audit (`consumers-audit.yml`) opens the issue "consumers.json is out of date" in `internal-ci` when I forget: read that issue when it exists.
+- A Gradle app using `com.javanix.portal:*` needs the `portal-libs` registry in `dependabot.yml` (Pages Maven repository, throw-away credentials from the org Dependabot secret `PORTAL_LIBS_PASSWORD`, otherwise the whole gradle update fails) and `ignore: com.javanix.portal:*`. No `helm` entry for `portal-lib`, `@javanix-portal/widgets` under `ignore`.
+- A new shared component or a new kind of consumer needs code and a test in `bump-consumers.py` and a rule in `consumers-audit.py`.
+- Renovate was tried and dropped (2026-12-11, no third-party service); do not reintroduce it without being asked.
 - The required status checks of the branch protection must use the names that really arrive (`ci / backend`...), or every update pull request waits forever.
 
 ## Repository settings

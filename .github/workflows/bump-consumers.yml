@@ -1,0 +1,76 @@
+name: bump-consumers
+
+# Reusable workflow: after a release of a shared component (a library, the portal-lib chart, the widgets package), opens a pull request in
+# every repository that uses it (config/consumers.json, scripts/bump-consumers.py). Called by the publish workflow of the producer, last:
+#   bump-consumers:
+#     needs: [publish]
+#     permissions: {contents: read}
+#     uses: javanix-portal/internal-ci/.github/workflows/bump-consumers.yml@v1
+#     with: {component: "web", version: "0.1.5", app-id: "${{ vars.RELEASE_APP_ID }}"}
+#     secrets: {app-private-key: "${{ secrets.RELEASE_APP_PRIVATE_KEY }}", package-token: "${{ secrets.GITHUB_TOKEN }}"}
+# package-token is needed only by the widgets (npm has to read its own package on GitHub Packages to rewrite package-lock.json: the
+# GITHUB_TOKEN of the ui-widgets workflow may). The release GitHub App writes the branches and the pull requests (a pull request made with
+# GITHUB_TOKEN would start no checks). A prerelease and a component without consumers do nothing. Running it twice is harmless.
+on:
+  workflow_call:
+    inputs:
+      component:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      app-id:
+        type: string
+        required: true
+        description: the id of the release GitHub App (the organization variable RELEASE_APP_ID)
+      portal-ref:
+        type: string
+        default: v1
+        description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+    secrets:
+      app-private-key:
+        required: true
+      package-token:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    # a prerelease (X.Y.Z-rc.1) is not offered to anybody
+    if: ${{ !contains(inputs.version, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.app-private-key }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: javanix-portal/internal-ci
+          ref: ${{ inputs.portal-ref }}
+          path: .portal-ci
+          sparse-checkout: |
+            scripts
+            config
+          persist-credentials: false
+      - uses: azure/setup-helm@v5
+        with:
+          version: v4.3.2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Open the pull requests
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.package-token }}
+          COMPONENT: ${{ inputs.component }}
+          VERSION: ${{ inputs.version }}
+        run: python3 .portal-ci/scripts/bump-consumers.py "$COMPONENT" "$VERSION"

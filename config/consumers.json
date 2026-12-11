@@ -1,0 +1,56 @@
+{
+  "org": "javanix-portal",
+  "components": {
+    "identity": {
+      "producer": "shared-java-libs",
+      "kind": "catalog",
+      "key": "portal-identity",
+      "consumers": [
+        {"repo": "service-skills", "file": "backend/gradle/libs.versions.toml"},
+        {"repo": "service-pinmap", "file": "backend/gradle/libs.versions.toml"},
+        {"repo": "service-rwx", "file": "backend/gradle/libs.versions.toml"}
+      ]
+    },
+    "web": {
+      "producer": "shared-java-libs",
+      "kind": "catalog",
+      "key": "portal-web",
+      "consumers": [
+        {"repo": "service-skills", "file": "backend/gradle/libs.versions.toml"},
+        {"repo": "service-pinmap", "file": "backend/gradle/libs.versions.toml"},
+        {"repo": "service-rwx", "file": "backend/gradle/libs.versions.toml"}
+      ]
+    },
+    "testkit": {
+      "producer": "shared-java-libs",
+      "kind": "catalog",
+      "key": "portal-testkit",
+      "consumers": [
+        {"repo": "service-skills", "file": "backend/gradle/libs.versions.toml"},
+        {"repo": "service-pinmap", "file": "backend/gradle/libs.versions.toml"},
+        {"repo": "service-rwx", "file": "backend/gradle/libs.versions.toml"}
+      ]
+    },
+    "portal-lib": {
+      "producer": "shared-helm-charts",
+      "kind": "helm",
+      "chart": "portal-lib",
+      "consumers": [
+        {"repo": "service-idp", "dir": "deploy/chart"},
+        {"repo": "service-skills", "dir": "deploy/chart"},
+        {"repo": "service-pinmap", "dir": "deploy/chart"},
+        {"repo": "service-rwx", "dir": "deploy/chart"}
+      ]
+    },
+    "widgets": {
+      "producer": "ui-widgets",
+      "kind": "npm",
+      "package": "@javanix-portal/widgets",
+      "consumers": [
+        {"repo": "service-skills", "dir": "frontend"},
+        {"repo": "service-pinmap", "dir": "frontend"},
+        {"repo": "service-rwx", "dir": "frontend"}
+      ]
+    }
+  }
+}

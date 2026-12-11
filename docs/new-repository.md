@@ -2,7 +2,7 @@
 
 The baseline of every repository of the organization is the template repository
 [`internal-template`](https://github.com/javanix-portal/internal-template) (marked "Template repository"): `.github/CODEOWNERS`,
-`renovate.json` and `.github/workflows/gitleaks.yml`. The script creates a repository from it:
+`.github/dependabot.yml` and `.github/workflows/gitleaks.yml`. The script creates a repository from it:
 
 ```bash
 scripts/new-repo.sh <name> [--public] [--release <component>]     # private by default, needs an authenticated gh
@@ -10,7 +10,11 @@ scripts/new-repo.sh <name> [--public] [--release <component>]     # private by d
 
 Then:
 
-1. **Dependency updates:** `renovate.json` is in the new repository (it extends the shared config of `internal-ci`) and the Renovate app covers all repositories: nothing to do. Details and what Renovate updates: [renovate.md](renovate.md).
+1. **Dependency updates:** add the ecosystems the project uses to `.github/dependabot.yml` (maven, gradle, npm, docker; one entry per directory with a
+   manifest). **If the project uses a shared component** (`com.javanix.portal:*`, the `portal-lib` chart or `@javanix-portal/widgets`) it must also
+   be listed in `config/consumers.json` of `internal-ci`, or it never gets the update pull requests of the release workflows (a weekly audit opens
+   the issue "consumers.json is out of date" if you forget). A Gradle app with our libraries also needs the `portal-libs` registry and the `ignore`
+   entries in its `dependabot.yml` (commented in the template). Details: [dependencies.md](dependencies.md).
 2. **CODEOWNERS:** `* @davydov-vyacheslav` by default; use a team (`@javanix-portal/maintainers`) once there are more maintainers.
 3. **gitleaks:** nothing to do. The workflow calls the reusable `gitleaks-scan.yml` of `internal-ci` (the check is named
    `gitleaks / scan`; the gitleaks version is bumped only there). A project-specific allowlist goes to `.gitleaks.toml` in the

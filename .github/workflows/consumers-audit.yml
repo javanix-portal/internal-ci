@@ -1,0 +1,34 @@
+name: consumers-audit
+
+# Weekly: does config/consumers.json list every repository that uses a shared component (a library, portal-lib, the widgets), and nothing
+# else? A repository that is missing would never get the update pull requests of the release workflows. A difference keeps one issue
+# "consumers.json is out of date" open in this repository (the owner is told); it closes itself when the config is right again.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['config/consumers.json', 'scripts/consumers-audit.py']
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: read
+          permission-issues: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare the repositories with the config
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 scripts/consumers-audit.py --issue "$GITHUB_REPOSITORY"
