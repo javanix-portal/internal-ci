@@ -1,0 +1,30 @@
+name: bump-consumers-manual
+
+# Actions > bump-consumers-manual > Run workflow: opens the update pull requests of one released component by hand, for a release that
+# was not offered (a repository added to config/consumers.json later, or a failed run). Not for `widgets`: its pull requests need the
+# GITHUB_TOKEN of the ui-widgets workflow (npm reads its package on GitHub Packages), so run its release job again there or bump it by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: 'identity, web, testkit or portal-lib'
+        type: choice
+        options: [identity, web, testkit, portal-lib]
+        required: true
+      version:
+        description: the released version X.Y.Z
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    uses: ./.github/workflows/bump-consumers.yml
+    with:
+      component: ${{ inputs.component }}
+      version: ${{ inputs.version }}
+      app-id: ${{ vars.RELEASE_APP_ID }}
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

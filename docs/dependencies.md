@@ -33,6 +33,11 @@ The pull request is made with the token of the release GitHub App (so that the c
 package on GitHub Packages: the workflow of `ui-widgets` passes its own `GITHUB_TOKEN`, which may read its own package (no personal token).
 You review the changelog of the release, let the checks run and merge.
 
+A release that was not offered (a repository added to the config later, a failed run) is caught up by hand: Actions >
+`bump-consumers-manual` > Run workflow (component and version; not for `widgets`, which needs the token of the `ui-widgets` workflow).
+The App needs the permissions Contents, Pull requests and **Issues** (read and write); without Issues the token step fails with "The
+permissions requested are not granted to this installation" (also in the weekly audit).
+
 ## Keeping the list of consumers right
 `config/consumers.json` is written by hand, so a new app that uses a shared component must be added to it, or it silently gets no updates.
 Three safety nets:

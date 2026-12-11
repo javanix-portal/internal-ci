@@ -41,7 +41,10 @@ repositories automatically.
 
 **Create it** (Organization settings > Developer settings > GitHub Apps > New GitHub App):
 - Name `javanix-portal-release` (any unique name), Homepage URL: the organization page. Webhook: uncheck **Active**.
-- Repository permissions: **Contents: Read and write**, **Pull requests: Read and write**; Metadata: Read-only is added by GitHub.
+- Repository permissions: **Contents: Read and write**, **Pull requests: Read and write**, **Issues: Read and write** (the update pull requests of
+  `bump-consumers.yml` and the audit open issues; without it the token step fails with "The permissions requested are not granted to this
+  installation"); Metadata: Read-only is added by GitHub. When you add a permission to an existing App, the organization owner must accept it:
+  Organization settings > Installed GitHub Apps > the App > Review request.
   Nothing else (add **Workflows: Read and write** only if a release ever has to change files in `.github/workflows`).
 - Where can this GitHub App be installed: **Only on this account**.
 - Create it, then on its page: note the **App ID**, and under *Private keys* **Generate a private key** (a `.pem` file is downloaded).
