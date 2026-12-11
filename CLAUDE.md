@@ -32,3 +32,7 @@ Read `docs/repo-settings.md`. The rules (squash only with the PR title and body,
 - **POSIX `sh` or `bash`** for a thin wrapper around commands (git, gh, docker, helm): `scripts/new-repo.sh`, `tag-release.sh`, `smoke-new-repo.sh`, `scripts/ci/*.sh`. Shellchecked (`ci.yml`), `bash -n` at least.
 - `gh` is the HTTP client for the GitHub API (`gh api`); do not hand-write curl with tokens. `jq` is not assumed to be installed (it is not on macOS by default).
 - Do not rewrite one into the other without being asked.
+
+## Packages (GHCR)
+
+Only a release tag pushes an image (`app-ci.yml`, `service-idp/ci.yml`): `main` and pull requests build and smoke-test it, no package, no `edge`, no `sha-<7>`. Charts, widgets and libraries were already release-only. Never add a push on `main` back to clean up after it later. Old leftovers: `scripts/packages-cleanup.py` (plan by default, `--delete` to delete; keeps release tags and the manifests they refer to; needs `read:packages`, `delete:packages`).

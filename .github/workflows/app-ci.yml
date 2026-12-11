@@ -211,12 +211,12 @@ jobs:
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     needs: [guard, backend, frontend, openapi]
     runs-on: ubuntu-latest
-    # pull requests build only; packages: write is needed for the push on main and tags
+    # only a release tag pushes (main and pull requests build and test, no package is created); packages: write is for that push
     permissions:
       contents: read
       packages: write
     env:
-      PUSH: ${{ github.event_name != 'pull_request' }}
+      PUSH: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -249,8 +249,6 @@ jobs:
           images: ghcr.io/${{ github.repository_owner }}/${{ inputs.app }}
           # no latest
           tags: |
-            type=edge,branch=main
-            type=sha,format=short,enable=${{ github.ref == 'refs/heads/main' }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
           # title, description and version are set here because the defaults
@@ -306,7 +304,7 @@ jobs:
       contents: read
       packages: write
     env:
-      PUSH: ${{ github.event_name != 'pull_request' }}
+      PUSH: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -346,8 +344,6 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ inputs.app }}-tools
           tags: |
-            type=edge,branch=main
-            type=sha,format=short,enable=${{ github.ref == 'refs/heads/main' }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
           labels: |

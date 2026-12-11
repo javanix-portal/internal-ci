@@ -18,7 +18,7 @@ the app's inputs. The shared scripts live in `scripts/ci/` here. Decided 2026-12
 | `static` | the reusable `chart-static.yml` (helm lint, template, kubeconform, forbidden kinds, the app's `chart-checks.sh`) | nothing relevant changed (tags always run it) |
 | `release` | on a tag `vX.Y.Z`: `helm package` and push of `oci://ghcr.io/<owner>/charts/<app>:X.Y.Z` | not a tag, `publish-chart: false`, or a failed `needs` |
 
-Images are pushed on `main` (`edge`, `sha-<7>`) and on tags (`X.Y.Z`, `X.Y`), never `latest`, never from a pull request.
+Images are pushed **only on a release tag** (`X.Y.Z`, `X.Y`), never `latest`, never from `main` or a pull request: those build and run the smoke test but create no package (no `edge`, no `sha-<7>`, nothing to clean up).
 The pushed image is the smoke-tested one, retagged and pushed, not rebuilt.
 
 ## Inputs

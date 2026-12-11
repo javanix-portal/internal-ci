@@ -43,3 +43,6 @@ workflows, set its profile in `repos` and run the script for it. A renamed job: 
 ## Changing a rule
 Edit `config/repo-settings.json` (and `docs/`), merge, run `repo-settings.py --all`. A repository changed by hand in the UI is put back by the
 next run: the config is the source of truth.
+
+## Container packages
+Only a release tag pushes an image, so GHCR holds releases only (no `edge`, no `sha-<7>`). To remove what was pushed before: `python3 scripts/packages-cleanup.py` shows the plan for every container package of the organization, `--delete` applies it. It keeps every version with a release tag (`X.Y.Z`, `X.Y`, prereleases) and the manifests those versions refer to (attestations, platform images: deleting them would break the release image) and deletes the rest. A package with no release version is skipped. Needs `gh auth refresh -s read:packages,delete:packages`.

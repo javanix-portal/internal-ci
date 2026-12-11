@@ -7,6 +7,7 @@
   merge the pull request, check the tag, then `app-ci` (guard, image, GitHub Release). Libraries and the chart are proven; apps are not.
 - [ ] **Dependabot and the portal's own libraries**: run "Check for updates" in `service-skills`, `-pinmap`, `-rwx` and check that one pull
   request `portal-libs` (identity, web, testkit) arrives; same for `portal-lib` in the four charts. Not seen working yet.
+- [ ] **Run `scripts/packages-cleanup.py`** (plan, then `--delete`) once to remove the old `edge` / `sha-*` / untagged images (needs the scopes read:packages and delete:packages). Decided 2026-12-11: nothing is pushed from `main` any more.
 - [ ] **`ci / image` flakes**: Gradle fails to resolve the `org.graalvm.buildtools.native` plugin inside `docker build` (seen on `service-rwx`
   and on `service-pinmap` main, 2026-12-11; a rerun passes; other jobs on the same commit are green). If it repeats, retry the gradle call in
   `deploy/Dockerfile` of the apps (`./gradlew ... || (sleep 15 && ./gradlew ...)`).
