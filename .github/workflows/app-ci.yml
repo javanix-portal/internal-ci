@@ -247,7 +247,8 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ inputs.app }}
-          # no latest
+          # no latest (without `flavor` the metadata action adds it to every release tag)
+          flavor: latest=false
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -264,6 +265,8 @@ jobs:
           context: ${{ inputs.docker-context }}
           file: ${{ inputs.dockerfile }}
           platforms: linux/amd64
+          provenance: false   # no attestation manifests: a release is one tagged version in GHCR, no untagged children
+          sbom: false
           load: ${{ inputs.smoke }}
           push: ${{ !inputs.smoke && env.PUSH == 'true' }}
           tags: ${{ inputs.smoke && format('{0}:smoke', inputs.app) || steps.meta.outputs.tags }}
@@ -343,6 +346,7 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ inputs.app }}-tools
+          flavor: latest=false
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -354,6 +358,8 @@ jobs:
         with:
           context: ${{ inputs.tools-dir }}
           platforms: linux/amd64
+          provenance: false   # no attestation manifests: a release is one tagged version in GHCR, no untagged children
+          sbom: false
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

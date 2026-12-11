@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-time (or occasional) clean-up of the organization's container packages on GHCR: keeps the release versions, deletes the rest.
 
-  packages-cleanup.py [package ...] [--delete]        no names: every container package of the organization
+  packages-cleanup.py [package ...] [--delete] [-v]   no names: every container package of the organization; -v also lists what is kept and why
 
 Kept: every version with a release tag (X.Y.Z, X.Y, X.Y.Z-rc.1, a prerelease) and every manifest that such a version refers to (the
 attestations or platform images of an index: deleting those breaks the release image). Deleted: the other versions (`sha-<7>`, `edge`,
@@ -69,13 +69,18 @@ def children(package, digest, token):
 
 
 def plan(versions, children_of):
-    """versions: [{'id', 'name' (digest), 'tags'}]. Returns (keep, delete) lists of versions."""
+    """versions: [{'id', 'name' (digest), 'tags'}]. Returns (keep, delete, why): why maps a kept version's id to the reason."""
     release = [v for v in versions if any(is_release_tag(t) for t in v["tags"])]
-    referenced = set()
+    why = {v["id"]: "release " + ",".join(t for t in v["tags"] if is_release_tag(t)) for v in release}
+    parent = {}
     for v in release:
-        referenced.update(children_of(v["name"]))
-    keep = [v for v in versions if v in release or v["name"] in referenced]
-    return keep, [v for v in versions if v not in keep]
+        for child in children_of(v["name"]):
+            parent.setdefault(child, v)
+    for v in versions:
+        if v["id"] not in why and v["name"] in parent:
+            why[v["id"]] = "part of the release " + ",".join(t for t in parent[v["name"]]["tags"] if is_release_tag(t))
+    keep = [v for v in versions if v["id"] in why]
+    return keep, [v for v in versions if v["id"] not in why], why
 
 
 def is_release_tag(tag):
@@ -86,6 +91,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("packages", nargs="*")
     p.add_argument("--delete", action="store_true", help="really delete (default: only print the plan)")
+    p.add_argument("-v", "--verbose", action="store_true", help="also list the kept versions and why they are kept")
     a = p.parse_args()
     names = a.packages or [x["name"] for x in paged(f"orgs/{ORG}/packages?package_type=container")]
     failed = 0
@@ -97,10 +103,13 @@ def main():
             print(f"{name}: {len(versions)} versions, none with a release tag: skipped")
             continue
         token = registry_token(name)
-        keep, drop = plan(versions, lambda d: children(name, d, token))
+        keep, drop, why = plan(versions, lambda d: children(name, d, token))
         print(f"{name}: {len(versions)} versions: keep {len(keep)}, delete {len(drop)}")
+        if a.verbose:
+            for v in keep:
+                print(f"    keep   {v['id']} {v['name'][:19]} tags={','.join(v['tags']) or '-'}: {why[v['id']]}")
         for v in drop:
-            print(f"    delete {v['name'][:19]} tags={','.join(v['tags']) or '-'}")
+            print(f"    delete {v['id']} {v['name'][:19]} tags={','.join(v['tags']) or '-'}")
             if a.delete:
                 try:
                     gh("DELETE", f"orgs/{ORG}/packages/container/{enc}/versions/{v['id']}")

@@ -24,9 +24,10 @@ class Plan(unittest.TestCase):
             v(6, "sha256:rc", "0.3.0-rc.1"),            # a prerelease is a release
         ]
         refs = {"sha256:rel": ["sha256:att"]}
-        keep, drop = pc.plan(versions, lambda d: refs.get(d, []))
+        keep, drop, why = pc.plan(versions, lambda d: refs.get(d, []))
         self.assertEqual([x["id"] for x in keep], [1, 2, 6])
         self.assertEqual([x["id"] for x in drop], [3, 4, 5])
+        self.assertEqual(why[2], "part of the release 0.2.0,0.2")
 
     def test_release_tag_patterns(self):
         for t in ["1.2.3", "1.2", "0.0.1", "1.2.3-rc.1"]:
