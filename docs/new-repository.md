@@ -5,7 +5,7 @@ The baseline of every repository of the organization is the template repository
 `.github/dependabot.yml` and `.github/workflows/gitleaks.yml`. The script creates a repository from it:
 
 ```bash
-scripts/new-repo.sh <name> [--public]     # private by default, needs an authenticated gh
+scripts/new-repo.sh <name> [--public] [--release <component>]     # private by default, needs an authenticated gh
 ```
 
 Then:

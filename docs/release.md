@@ -64,6 +64,9 @@ The organization setting "Allow GitHub Actions to create and approve pull reques
 
 Nothing is needed at the organization level for a new repository (the App covers it). In the repository:
 
+`scripts/new-repo.sh <name> --release <component>` does steps 1 to 3 for a single component that is released on a tag; the checklist is also in the
+`CLAUDE.md` that every repository gets from `internal-template`. By hand:
+
 1. **`.github/release.json`**: one entry per releasable component (copy `templates/release/release.json`). Decide, for each component,
    - `tag-prefix`: `v` for a repository with one product, `<name>-v` when several share it;
    - `changelog`: the file that holds its `## [Unreleased]` section;
