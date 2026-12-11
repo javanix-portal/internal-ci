@@ -58,7 +58,7 @@
     "service-rwx": {"profile": "app"},
     "service-idp": {"profile": "idp"},
     "shared-java-libs": {"profile": "java-lib"},
-    "shared-helm-charts": {"profile": "chart-lib", "tag-protection": false},
+    "shared-helm-charts": {"profile": "chart-lib"},
     "ui-widgets": {"profile": "widgets"},
     "infrastructure": {"profile": "platform"},
     "internal-ci": {"profile": "ci-tooling"},

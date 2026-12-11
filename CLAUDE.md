@@ -26,7 +26,7 @@ Read `docs/dependencies.md`. Third-party dependencies: Dependabot (`.github/depe
 Read `docs/repo-settings.md`. The rules (squash only with the PR title and body, delete branch on merge, ruleset "main protection" with a code-owner review and the required checks of the profile, ruleset "tag protection", private vulnerability reporting, Dependabot alerts, secret scanning, read-only token) are code: `config/repo-settings.json` + `scripts/repo-settings.py`; `new-repo.sh` runs it last. Rules for me:
 - Never change a repository's settings by hand-made API calls or advice to click in the UI without also changing the config; the config is the source of truth.
 - A new repository starts on profile `baseline` (gitleaks only); when it gets workflows, add its profile and its real check names (from a recent pull request) to the config. A required check that does not run on every pull request blocks them all.
-- Open items are in `TODO.md` (direct pushes to `main` are still allowed on purpose; the helm repository has no tag ruleset yet).
+- Open items are in `TODO.md` (direct pushes to `main` are still allowed on purpose).
 
 ## Which language for a script (decided 2026-12-11)
 

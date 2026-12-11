@@ -21,7 +21,7 @@ python3 scripts/repo-settings.py --org                 # organization-level defa
   The release pull requests (opened by the release App) and the dependency update pull requests (Dependabot's and those of the release workflows) are approved by you, as they are another account.
 - **Ruleset "tag protection"** (`v*`, `*-v*`): only the owner and the release GitHub App may create, move or delete release tags (nobody
   pushes a tag by hand). The release App is the bypass actor (`release-app-id` in the config; the same ID as the organization variable `RELEASE_APP_ID`); without it
-  the release workflow could not make its tags, so the ruleset is skipped when the ID is missing. Off for `shared-helm-charts`, whose publish workflow makes the tag with `GITHUB_TOKEN` (`TODO.md`).
+  the release workflow could not make its tags, so the ruleset is skipped when the ID is missing.
 - **Security:** private vulnerability reporting (what `SECURITY.md` points to), Dependabot alerts and security updates, secret scanning and
   push protection (a private repository on the free plan may refuse the last two: reported, not fatal).
 - **Actions:** the default token is read-only (a job asks for more with `permissions:`).
@@ -46,3 +46,5 @@ next run: the config is the source of truth.
 
 ## Container packages
 Only a release tag pushes an image, so GHCR holds releases only (no `edge`, no `sha-<7>`). To remove what was pushed before: `python3 scripts/packages-cleanup.py` shows the plan for every container package of the organization, `--delete` applies it. It keeps every version with a release tag (`X.Y.Z`, `X.Y`, prereleases) and the manifests those versions refer to (attestations, platform images: deleting them would break the release image) and deletes the rest. A package with no release version is skipped. Needs `gh auth refresh -s read:packages,delete:packages`.
+
+The tags of a chart (`shared-helm-charts`, `portal-lib-vX.Y.Z`) are made by `github-release.yml` with a token of the release App (the caller passes `app-id` and `app-private-key`), as an annotated tag on the merged commit, and then the GitHub Release of it; the other repositories get their tags from `release-tag.yml`. So every repository has the tag ruleset.

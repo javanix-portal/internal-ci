@@ -98,8 +98,10 @@ class Settings(unittest.TestCase):
                 return [{"id": 5, "name": "tag protection", "source_type": "Repository"}]
             return []
         rs.gh = fake
-        rs.apply_repo(CFG, "shared-helm-charts", rs.Run(False))
-        self.assertIn(("DELETE", "repos/javanix-portal/shared-helm-charts/rulesets/5"), calls)
+        cfg = json.loads(json.dumps(CFG))
+        cfg["repos"]["no-tags"] = {"profile": "baseline", "tag-protection": False}
+        rs.apply_repo(cfg, "no-tags", rs.Run(False))
+        self.assertIn(("DELETE", "repos/javanix-portal/no-tags/rulesets/5"), calls)
 
 
 if __name__ == "__main__":

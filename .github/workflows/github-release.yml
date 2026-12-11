@@ -26,10 +26,17 @@ on:
         type: string
         default: ''
         description: 'commit to create the tag on when it does not exist yet (empty means the tag exists already)'
+      app-id:
+        type: string
+        default: ''
+        description: 'the id of the release GitHub App (RELEASE_APP_ID): with target, the tag is then made with the App, because the ruleset "tag protection" lets only the App and the owner create release tags; without it GITHUB_TOKEN makes the tag'
       portal-ref:
         type: string
         default: v1
         description: ref of the internal-ci repository the script is taken from (keep equal to the ref of the uses line)
+    secrets:
+      app-private-key:
+        required: false
 
 permissions:
   contents: read
@@ -48,9 +55,18 @@ jobs:
           path: .portal-ci
           sparse-checkout: scripts/ci
           persist-credentials: false
+      - id: app
+        if: ${{ inputs.target != '' && inputs.app-id != '' }}
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.app-private-key }}
+          permission-contents: write
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
           CHANGELOG: ${{ inputs.changelog }}
           TARGET: ${{ inputs.target }}
@@ -68,5 +84,12 @@ jobs:
           args=(--title "$TAG")
           if [ -s "$RUNNER_TEMP/notes.md" ]; then args+=(--notes-file "$RUNNER_TEMP/notes.md"); else args+=(--generate-notes); fi
           case $version in *-*) args+=(--prerelease) ;; esac
-          if [ -n "$TARGET" ]; then args+=(--target "$TARGET"); else args+=(--verify-tag); fi
+          if [ -n "$TARGET" ] && [ -n "$APP_TOKEN" ]; then
+            # an annotated tag made with the release App (a bypass actor of the tag ruleset), then the release of that tag
+            if ! gh api "repos/$REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+              tagsha=$(GH_TOKEN=$APP_TOKEN gh api "repos/$REPO/git/tags" -f tag="$TAG" -f message="$TAG" -f object="$TARGET" -f type=commit --jq .sha)
+              GH_TOKEN=$APP_TOKEN gh api "repos/$REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$tagsha" >/dev/null
+            fi
+            args+=(--verify-tag)
+          elif [ -n "$TARGET" ]; then args+=(--target "$TARGET"); else args+=(--verify-tag); fi
           gh release create "$TAG" "${args[@]}"
