@@ -77,8 +77,15 @@ Nothing is needed at the organization level for a new repository (the App covers
 5. Document the button in the repository's own README or `docs/publishing.md` and add the component names to this document's list.
    A first release of a component with no tag and no version file in the config needs the tag of the current version once, by hand.
 
-Repositories on the button: `shared-java-libs` (identity, web, testkit; tag job), `shared-helm-charts` (portal-lib; publish on merge).
-Not yet: `ui-widgets` and the apps (`service-idp`, `service-skills`, `service-pinmap`, `service-rwx`), which still use
-`infrastructure/scripts/release.sh` (a tag push).
+Repositories on the button: `shared-java-libs` (identity, web, testkit; tag job), `shared-helm-charts` (portal-lib; publish on merge),
+`ui-widgets` (widgets), `service-idp` (idp), `service-skills` (skills), `service-pinmap` (pinmap), `service-rwx` (rwx); all but the chart
+repository publish on a tag, so they have the `tag` job. `infrastructure/scripts/release.sh` is the old tag-push script; it is kept only
+until one app has been released through the button, then it is deleted.
+
+## Releasing internal-ci itself
+
+`scripts/tag-release.sh <patch|minor|major|X.Y.Z> [-n]`: makes the tag `vX.Y.Z` on `main` and moves the major tag the callers use
+(`v1`); a new major (`v2`) leaves `v1` alone. It refuses unless the checkout is on `main`, clean and equal to `origin/main`. `-n` shows
+the plan. Run it after the `ci` of the merge is green: a merge to `main` reaches the callers only through this script.
 
 Tests of the script: `python3 -m unittest scripts/ci/release_test.py`.
