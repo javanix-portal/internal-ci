@@ -14,12 +14,18 @@ Then:
    per directory with a manifest). Group updates, as in `service-pinmap/.github/dependabot.yml`.
    A Gradle app that uses `com.javanix.portal:*` also needs the `portal-libs` registry block (commented in the template; the
    password is the organization's Dependabot secret `PORTAL_LIBS_PASSWORD`, shared with the repositories it is granted to:
-   add the new repository to that secret in the organization settings).
+   add the new repository to that secret in the organization settings; it is granted to all repositories now, so nothing to do). Add the
+   `portal-libs` group for `com.javanix.portal*`, and the `helm` ecosystem when the chart depends on `portal-lib` (see the comments in
+   the template's `dependabot.yml`). After the first push use "Check for updates" (Insights > Dependency graph > Dependabot) and read the
+   result: a failed run says why (a private registry, an image tag with a digest).
 2. **CODEOWNERS:** `* @davydov-vyacheslav` by default; use a team (`@javanix-portal/maintainers`) once there are more maintainers.
 3. **gitleaks:** nothing to do. The workflow calls the reusable `gitleaks-scan.yml` of `internal-ci` (the check is named
    `gitleaks / scan`; the gitleaks version is bumped only there). A project-specific allowlist goes to `.gitleaks.toml` in the
    repository root (see `service-idp`). Do not copy the gitleaks step into other workflows.
-4. Check that the repository is covered by the organization rulesets (once they exist).
+4. **Branch protection** (Settings > Branches): the required status checks must be the names that really arrive (`ci / backend`, `ci / frontend`, `ci / image`,
+   `gitleaks / scan`...: the job name of the caller's workflow, then the job of the reusable one). A name from before a workflow was
+   renamed waits forever ("Expected") and blocks every pull request, the release pull request included.
+5. Check that the repository is covered by the organization rulesets (once they exist).
 
 A repository created by hand: "Use this template" on the template repository's page, or copy its `.github`. Changing the
 baseline: edit `internal-template` and the three files in the existing repositories (a template is copied once, there is no
