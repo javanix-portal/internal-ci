@@ -96,6 +96,19 @@ on:
           api/**
           .github/workflows/ci.yml
         description: one path pattern per line; the static chart job runs on a branch or pull request only when one of them changed (tags always run it)
+      image-paths:
+        type: string
+        default: |
+          deploy/Dockerfile*
+          .dockerignore
+          backend/build.gradle*
+          backend/settings.gradle*
+          backend/gradle.properties
+          backend/gradle/**
+          frontend/package.json
+          frontend/package-lock.json
+          .github/workflows/ci.yml
+        description: one path pattern per line; the image job runs on a pull request only when one of them changed (the Dockerfile and the dependencies); main and release tags always build it
       publish-chart:
         type: boolean
         default: true
@@ -207,9 +220,14 @@ jobs:
           CONFIG: ${{ inputs.openapi-config }}
 
   image:
-    # needs the token for the widgets package (build secret); skipped for fork PRs together with frontend
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    needs: [guard, backend, frontend, openapi]
+    # needs the token for the widgets package (build secret); skipped for fork PRs together with frontend.
+    # A pull request builds it only when the Dockerfile or the dependencies changed (image-paths); main and tags always.
+    # A skipped job counts as passed for the required check `ci / image` (as `ci / frontend` already does for forks).
+    if: >-
+      ${{ !cancelled() && !contains(needs.*.result, 'failure')
+      && (github.event_name != 'pull_request'
+          || (github.event.pull_request.head.repo.full_name == github.repository && needs.changes.outputs.image == 'true')) }}
+    needs: [guard, changes, backend, frontend, openapi]
     runs-on: ubuntu-latest
     # only a release tag pushes (main and pull requests build and test, no package is created); packages: write is for that push
     permissions:
@@ -376,16 +394,22 @@ jobs:
       pull-requests: read
     outputs:
       chart: ${{ steps.filter.outputs.chart }}
+      image: ${{ steps.filter.outputs.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: filters
         env:
           PATHS: ${{ inputs.chart-paths }}
+          IMAGE_PATHS: ${{ inputs.image-paths }}
         run: |
           {
             echo "yaml<<FILTERS_EOF"
             echo "chart:"
             printf '%s\n' "$PATHS" | while IFS= read -r p; do
+              if [ -n "$p" ]; then printf "  - '%s'\n" "$p"; fi
+            done
+            echo "image:"
+            printf '%s\n' "$IMAGE_PATHS" | while IFS= read -r p; do
               if [ -n "$p" ]; then printf "  - '%s'\n" "$p"; fi
             done
             echo "FILTERS_EOF"

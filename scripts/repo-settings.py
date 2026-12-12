@@ -8,7 +8,7 @@ logged in as an owner of the organization (repository admin rights; `gh auth sta
   repo-settings.py --org [-n]                 the organization-level settings that the API can change
   -n / --dry-run                              print what would be done, change nothing
 
-What is applied to a repository: merge settings (squash only, the title and body of the pull request as the commit message, delete
+What is applied to a repository: merge settings (squash only, the title of the pull request as the commit message, no body, delete
 branch on merge, auto-merge, update branch), private vulnerability reporting, Dependabot alerts and security updates, secret scanning and
 push protection, a read-only default token of Actions, the ruleset "main protection" on the default branch (pull request with a code
 owner review, required checks of the profile, linear history, no force push or deletion; the organization owner bypasses) and the

@@ -13,7 +13,7 @@ python3 scripts/repo-settings.py --org                 # organization-level defa
 ```
 
 ## What is applied to a repository
-- **Merge:** squash only; the commit gets the **title and the body of the pull request**; branch deleted on merge; auto-merge and "update branch"
+- **Merge:** squash only; the commit gets the **title of the pull request only** (no body: `squash_merge_commit_message` is `BLANK`); branch deleted on merge; auto-merge and "update branch"
   allowed; wiki and projects off.
 - **Ruleset "main protection"** (default branch): pull request required, **1 approval and a review of the code owner** (`CODEOWNERS`), stale
   approvals dismissed on a new push, conversations resolved, linear history, no force push, no deletion, and the **required status checks of the

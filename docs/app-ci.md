@@ -12,7 +12,7 @@ the app's inputs. The shared scripts live in `scripts/ci/` here. Decided 2026-12
 | `backend` | `./gradlew test` in `backend-dir` (Testcontainers), uploads the test reports on failure | `backend-dir` is empty |
 | `frontend` | `npm ci` (with the job's own token for the widgets package), lint, typecheck, test, build | `frontend-dir` is empty, or a pull request from a fork |
 | `openapi` | Redocly lint of `openapi-spec` with `openapi-config` | `openapi-spec` is empty |
-| `image` | tag-is-on-main check, `version-test.sh`, `version.sh`, docker build (BuildKit secret `npm_token`), the smoke test on the built image, push of the same image by tag and sha | a pull request from a fork; failed `needs` |
+| `image` | tag-is-on-main check, `version-test.sh`, `version.sh`, docker build (BuildKit secret `npm_token`), the smoke test on the built image, push of the same image by tag and sha | a pull request from a fork; a pull request that changed none of `image-paths`; failed `needs` |
 | `tools-image` | shellcheck and the test script of the ops scripts, build and push of `<app>-tools` | `tools-dir` is empty |
 | `changes` | path filter: did something the chart renders or ships change | on a tag |
 | `static` | the reusable `chart-static.yml` (helm lint, template, kubeconform, forbidden kinds, the app's `chart-checks.sh`) | nothing relevant changed (tags always run it) |
@@ -40,6 +40,7 @@ The pushed image is the smoke-tested one, retagged and pushed, not rebuilt.
 | `chart-extra-check` | `deploy/ci/chart-checks.sh` | the app's own chart check; empty: none |
 | `chart-forbidden-kinds` | `StatefulSet\|CronJob\|PersistentVolumeClaim\|Secret` | kinds the chart must not render; pinmap passes `StatefulSet\|Secret` (its Jobs and its tiles volume are its own) |
 | `chart-paths` | `deploy/**`, `backend/**`, `frontend/**`, `api/**`, `.github/workflows/ci.yml` | one pattern per line; the static job runs on a branch or PR only when one changed |
+| `image-paths` | `deploy/Dockerfile*`, `.dockerignore`, `backend/build.gradle*`, `backend/settings.gradle*`, `backend/gradle.properties`, `backend/gradle/**`, `frontend/package.json`, `frontend/package-lock.json`, `.github/workflows/ci.yml` | one pattern per line; a PR builds and smoke-tests the image only when one changed (the job is skipped otherwise, which passes the required `ci / image`); `main` and tags always build it |
 | `publish-chart` | `true` | push the OCI chart on a release tag |
 | `tools-dir`, `tools-description`, `tools-shellcheck`, `tools-test-script` | empty, empty, `deploy/tools/*.sh deploy/ci/*.sh`, empty | an optional ops image built with the same version (pinmap) |
 | `tools-shellcheck-severity` | `warning` | lowest shellcheck severity that fails the tools job; pinmap's `deploy/tools` still has two `SC2015` notes (info), see below |
