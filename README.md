@@ -19,10 +19,9 @@ which cannot read a private repository.
 | `scripts/smoke-new-repo.sh` | end-to-end check of the new-repository path on a throw-away public repository |
 | `scripts/new-repo.sh` | create a repository from [`internal-template`](https://github.com/javanix-portal/internal-template) ([docs/new-repository.md](docs/new-repository.md)) |
 
-Callers use `uses: javanix-portal/internal-ci/.github/workflows/<name>.yml@v1`; `portal-ref` (the ref the scripts are taken
-from) defaults to `v1`: keep it equal to the ref of the `uses` line. `v1` is a moving major tag: a compatible change is merged to
-`main`, tested, then `v1` is moved to it (`git tag -f -a v1 -m "internal-ci v1" <commit> && git push origin v1 --force`; also tag
-the exact release `v1.x.y`). A breaking change of the inputs is `v2`. Test an unreleased change from a branch (see the guide).
+Callers use uses: javanix-portal/internal-ci/.github/workflows/<name>.yml@v1; keep portal-ref equal to that ref.
+Compatible changes reach callers after scripts/tag-release.sh advances the major ref. Exact commands and breaking-version
+policy are owned by [the release guide](docs/release.md#releasing-internal-ci-itself).
 
 Local use: check this repository out next to the others (`../internal-ci`); the apps'
 chart checks read the scripts from there.

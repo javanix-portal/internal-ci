@@ -57,3 +57,5 @@ Three safety nets:
   needs code in `bump-consumers.py`, with a test), the `bump-consumers` job in the producer's publish workflow, and the detection rule in
   `consumers-audit.py`.
 - Tests: `python3 -m unittest scripts/ci/bump_consumers_test.py scripts/ci/consumers_audit_test.py`.
+
+The registry lists external repository consumers only; do not register a producer as its own consumer.
