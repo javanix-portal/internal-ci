@@ -1,0 +1,67 @@
+name: release-ci
+
+# Releases internal-ci itself: the Release button of this repository. It runs scripts/tag-release.sh, which makes the annotated tag
+# vX.Y.Z on main and moves the major tag the callers use (@v1) to the same commit (docs/release.md, "Releasing internal-ci itself").
+# Run it from main after the `ci` of the merge is green; it refuses a commit whose `ci` did not succeed.
+# The push uses a token of the release GitHub App, the bypass actor of the tag ruleset (a tag pushed with GITHUB_TOKEN could not be
+# moved and would start no workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+        description: 'patch: fix, minor: a compatible change (a new optional input), major: a breaking change (a new vN, v1 stays)'
+      version:
+        type: string
+        required: false
+        description: optional X.Y.Z instead of the bump
+      dry-run:
+        type: boolean
+        default: false
+        description: print the plan, change nothing
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: release-ci
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+      - name: The ci of this commit must be green
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          result=$(gh run list --workflow ci.yml --commit "$sha" --json status,conclusion --jq '[.[] | select(.status == "completed")] | map(.conclusion) | first // "none"')
+          echo "ci of ${sha:0:7}: $result"
+          [ "$result" = success ] || { echo "::error::the ci of $sha is '$result', not success; wait for it or fix it first"; exit 1; }
+      - name: Tag the release and move the major tag
+        env:
+          BUMP: ${{ inputs.bump }}
+          VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          args=("${VERSION:-$BUMP}" -y)
+          [ "$DRY_RUN" = true ] && args+=(-n)
+          scripts/tag-release.sh "${args[@]}"

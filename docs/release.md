@@ -97,6 +97,10 @@ repository publish on a tag, so they have the `tag` job.
 
 ## Releasing internal-ci itself
 
+**The button:** Actions > `release-ci` > Run workflow on `main` (choose `patch`, `minor` or `major`, or an exact `X.Y.Z`; `dry-run` only prints the
+plan). It refuses unless the `ci` of the commit at the head of `main` is green, then runs the script below with the token of the release App
+(the bypass actor of the tag ruleset, so that the major tag can be moved). Use the script by hand only when the button is not available.
+
 `scripts/tag-release.sh <patch|minor|major|X.Y.Z> [-n]`: makes the tag `vX.Y.Z` on `main` and moves the major tag the callers use
 (`v1`); a new major (`v2`) leaves `v1` alone. It refuses unless the checkout is on `main`, clean and equal to `origin/main`. `-n` shows
 the plan. Run it after the `ci` of the merge is green: a merge to `main` reaches the callers only through this script.

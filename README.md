@@ -14,6 +14,7 @@ which cannot read a private repository.
 | `scripts/ci/` | `version.sh`, `changelog.sh`, `image-smoke.sh`, `chart-static.sh`, `release.py` (what a release changes; tests `release_test.py`) |
 | `templates/release/` | the files that connect a repository to the Release button ([checklist](docs/release.md)) |
 | `scripts/tag-release.sh` | tag a release of internal-ci and move `v1` |
+| `.github/workflows/release-ci.yml` | the Release button of internal-ci itself: runs `tag-release.sh` on `main` after a green `ci` ([docs/release.md](docs/release.md)) |
 | `scripts/repo-settings.py`, `config/repo-settings.json` | the organization's repository settings: merge rules, rulesets, required checks per profile, security ([docs/repo-settings.md](docs/repo-settings.md)) |
 | `scripts/bump-consumers.py`, `scripts/consumers-audit.py`, `config/consumers.json` | the update pull requests after a release of a shared component, and the weekly audit of their list of consumers ([docs/dependencies.md](docs/dependencies.md)) |
 | `scripts/smoke-new-repo.sh` | end-to-end check of the new-repository path on a throw-away public repository |
