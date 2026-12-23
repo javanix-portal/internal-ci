@@ -10,7 +10,8 @@ ca = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ca)
 CFG = json.load(open(os.path.join(HERE, "..", "..", "config", "consumers.json")))
 
-TOML = 'portal-identity = { module = "com.javanix.portal:identity", version.ref = "portal-identity" }\nx = { module = "com.javanix.portal:web", version.ref = "w" }\n'
+TOML = ('portal-identity = { module = "com.javanix.portal:identity", version.ref = "portal-identity" }\n'
+        'x = { module = "com.javanix.portal:web", version.ref = "w" }\n')
 CHART = "apiVersion: v2\nname: skills\ndependencies:\n  - name: portal-lib\n    version: 0.3.1\n"
 LIBCHART = "apiVersion: v2\nname: portal-lib\ntype: library\nversion: 0.3.2\n"
 
@@ -19,7 +20,8 @@ class Audit(unittest.TestCase):
     def test_detects_each_kind(self):
         found = ca.detect("app", {"backend/gradle/libs.versions.toml": TOML, "deploy/chart/Chart.yaml": CHART,
                                   "frontend/package.json": '{"name":"f","dependencies":{"@javanix-portal/widgets":"0.3.6"}}'})
-        self.assertEqual(found, {("identity", "app", "backend/gradle/libs.versions.toml"), ("web", "app", "backend/gradle/libs.versions.toml"),
+        self.assertEqual(found, {("identity", "app", "backend/gradle/libs.versions.toml"),
+                                 ("web", "app", "backend/gradle/libs.versions.toml"),
                                  ("portal-lib", "app", "deploy/chart"), ("widgets", "app", "frontend")})
 
     def test_the_producers_themselves_are_not_consumers(self):

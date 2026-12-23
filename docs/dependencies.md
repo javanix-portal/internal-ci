@@ -6,7 +6,8 @@ Two mechanisms, each for what it can do:
    Actions, Gradle and Maven libraries of other people. Weekly, grouped, as before. Dependabot **alerts and security updates** are on
    (`config/repo-settings.json`).
 2. **The release workflows of the producers** open a pull request in every repository that uses *our* components, right after a release:
-   the Java libraries (identity, web, testkit), the library chart `portal-lib` and the npm package `@javanix-portal/widgets`.
+   the Java libraries (identity, web, testkit), the library chart
+   `portal-lib` and the npm package `@javanix-portal/widgets`.
 
 ## Why not Dependabot for our own components
 Found in its logs on 2026-12-11 (Renovate would handle them, but we did not want a third-party service):
@@ -43,8 +44,8 @@ permissions requested are not granted to this installation" (also in the weekly 
 `config/consumers.json` is written by hand, so a new app that uses a shared component must be added to it, or it silently gets no updates.
 Three safety nets:
 - **Weekly audit** (`consumers-audit.yml`, `scripts/consumers-audit.py`): scans every repository of the organization for a Gradle catalog using
-  `com.javanix.portal:identity|web|testkit`, a `Chart.yaml` depending on `portal-lib` and a `package.json` depending on
-  `@javanix-portal/widgets`, and compares with the config. A difference opens (or updates) the issue **`consumers.json is out of date`** in
+  `com.javanix.portal:identity|web|testkit`, a `Chart.yaml` depending on `portal-lib`
+  and a `package.json` depending on `@javanix-portal/widgets`, and compares with the config. A difference opens (or updates) the issue **`consumers.json is out of date`** in
   `internal-ci` and closes it when the config is right again. It also runs on every push that changes the config.
 - **The checklist of a new repository** (`docs/new-repository.md`, the `CLAUDE.md` of the template): "uses a shared component? add it to
   `consumers.json`".

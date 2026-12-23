@@ -56,6 +56,7 @@
     "service-skills": {"profile": "app"},
     "service-pinmap": {"profile": "app"},
     "service-rwx": {"profile": "app"},
+    "service-blog": {"profile": "app"},
     "service-idp": {"profile": "idp"},
     "shared-java-libs": {"profile": "java-lib"},
     "shared-helm-charts": {"profile": "chart-lib"},

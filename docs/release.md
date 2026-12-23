@@ -91,7 +91,7 @@ Nothing is needed at the organization level for a new repository (the App covers
 5. Document the button in the repository's own README or `docs/publishing.md` and add the component names to this document's list.
    A first release of a component with no tag and no version file in the config needs the tag of the current version once, by hand.
 
-Repositories on the button: `shared-java-libs` (identity, web, testkit; tag job), `shared-helm-charts` (portal-lib; publish on merge),
+Repositories on the button: `shared-java-libs` (identity, web, testkit, build-support; tag job), `shared-helm-charts` (portal-lib; publish on merge),
 `ui-widgets` (widgets), `service-idp` (idp), `service-skills` (skills), `service-pinmap` (pinmap), `service-rwx` (rwx); all but the chart
 repository publish on a tag, so they have the `tag` job.
 

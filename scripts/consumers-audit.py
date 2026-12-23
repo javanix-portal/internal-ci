@@ -3,8 +3,9 @@
 
   consumers-audit.py [--issue <owner/repo>]
 
-Looks into every repository of the organization (not archived) for: a Gradle version catalog that uses com.javanix.portal:identity, :web or
-:testkit, a Chart.yaml that depends on portal-lib, a package.json that depends on @javanix-portal/widgets. What it finds is compared with the
+Looks into every repository of the organization (not archived) for: a Gradle version catalog that uses com.javanix.portal:identity,
+:web or :testkit; a Chart.yaml that depends on portal-lib, a package.json that depends on
+@javanix-portal/widgets. What it finds is compared with the
 config: a user that is missing there would never get the pull requests of the release workflow (scripts/bump-consumers.py), an entry that
 is not found any more is stale. Prints the differences; exit code 1 when there are any. With --issue it keeps one issue
 "consumers.json is out of date" open in that repository while there are differences (updated on every run) and closes it when there are none.

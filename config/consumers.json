@@ -6,9 +6,22 @@
       "kind": "catalog",
       "key": "portal-identity",
       "consumers": [
-        {"repo": "service-skills", "file": "backend/gradle/libs.versions.toml"},
-        {"repo": "service-pinmap", "file": "backend/gradle/libs.versions.toml"},
-        {"repo": "service-rwx", "file": "backend/gradle/libs.versions.toml"}
+        {
+          "repo": "service-skills",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-pinmap",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-rwx",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-blog",
+          "file": "backend/gradle/libs.versions.toml"
+        }
       ]
     },
     "web": {
@@ -16,9 +29,22 @@
       "kind": "catalog",
       "key": "portal-web",
       "consumers": [
-        {"repo": "service-skills", "file": "backend/gradle/libs.versions.toml"},
-        {"repo": "service-pinmap", "file": "backend/gradle/libs.versions.toml"},
-        {"repo": "service-rwx", "file": "backend/gradle/libs.versions.toml"}
+        {
+          "repo": "service-skills",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-pinmap",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-rwx",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-blog",
+          "file": "backend/gradle/libs.versions.toml"
+        }
       ]
     },
     "testkit": {
@@ -26,9 +52,22 @@
       "kind": "catalog",
       "key": "portal-testkit",
       "consumers": [
-        {"repo": "service-skills", "file": "backend/gradle/libs.versions.toml"},
-        {"repo": "service-pinmap", "file": "backend/gradle/libs.versions.toml"},
-        {"repo": "service-rwx", "file": "backend/gradle/libs.versions.toml"}
+        {
+          "repo": "service-skills",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-pinmap",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-rwx",
+          "file": "backend/gradle/libs.versions.toml"
+        },
+        {
+          "repo": "service-blog",
+          "file": "backend/gradle/libs.versions.toml"
+        }
       ]
     },
     "portal-lib": {
@@ -36,10 +75,26 @@
       "kind": "helm",
       "chart": "portal-lib",
       "consumers": [
-        {"repo": "service-idp", "dir": "deploy/chart"},
-        {"repo": "service-skills", "dir": "deploy/chart"},
-        {"repo": "service-pinmap", "dir": "deploy/chart"},
-        {"repo": "service-rwx", "dir": "deploy/chart"}
+        {
+          "repo": "service-idp",
+          "dir": "deploy/chart"
+        },
+        {
+          "repo": "service-skills",
+          "dir": "deploy/chart"
+        },
+        {
+          "repo": "service-pinmap",
+          "dir": "deploy/chart"
+        },
+        {
+          "repo": "service-rwx",
+          "dir": "deploy/chart"
+        },
+        {
+          "repo": "service-blog",
+          "dir": "deploy/chart"
+        }
       ]
     },
     "widgets": {
@@ -47,9 +102,22 @@
       "kind": "npm",
       "package": "@javanix-portal/widgets",
       "consumers": [
-        {"repo": "service-skills", "dir": "frontend"},
-        {"repo": "service-pinmap", "dir": "frontend"},
-        {"repo": "service-rwx", "dir": "frontend"}
+        {
+          "repo": "service-skills",
+          "dir": "frontend"
+        },
+        {
+          "repo": "service-pinmap",
+          "dir": "frontend"
+        },
+        {
+          "repo": "service-rwx",
+          "dir": "frontend"
+        },
+        {
+          "repo": "service-blog",
+          "dir": "frontend"
+        }
       ]
     }
   }
