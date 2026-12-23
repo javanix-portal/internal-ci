@@ -42,8 +42,8 @@ class Bump(unittest.TestCase):
         self.assertTrue(bc.is_newer("1.0.0", "^0.9.0"))
 
     def test_plan(self):
-        self.assertEqual({r for r, _ in bc.plan(CFG, "portal-lib", "0.3.2")}, {"service-idp", "service-skills", "service-pinmap", "service-rwx"})
-        self.assertEqual({r for r, _ in bc.plan(CFG, "web", "0.1.5")}, {"service-skills", "service-pinmap", "service-rwx"})
+        self.assertEqual({r for r, _ in bc.plan(CFG, "portal-lib", "0.3.2")}, {"service-idp", "service-skills", "service-pinmap", "service-rwx", "service-blog"})
+        self.assertEqual({r for r, _ in bc.plan(CFG, "web", "0.1.5")}, {"service-skills", "service-pinmap", "service-rwx", "service-blog"})
         self.assertEqual(bc.plan(CFG, "unknown-chart", "1.0.0"), [])
 
     def test_every_component_has_a_known_kind_and_consumers(self):

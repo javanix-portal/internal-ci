@@ -28,6 +28,7 @@ The pushed image is the smoke-tested one, retagged and pushed, not rebuilt.
 | `app` (required) | | image `ghcr.io/<owner>/<app>`, chart `<app>`, the smoke test's database and client id |
 | `title`, `description` (required) | | OCI image labels |
 | `backend-dir` | `backend` | Gradle project; empty: no backend job |
+| `backend-apt-packages` | empty | Ubuntu packages installed before `./gradlew test` (native tools the integration tests run, e.g. `libvips-tools`); empty: none |
 | `java-version` | `25` | |
 | `frontend-dir` | `frontend` | npm project; empty: no frontend job |
 | `node-version-file` | `frontend/.node-version` | frontend and openapi jobs |

@@ -34,6 +34,10 @@ on:
         type: string
         default: backend
         description: Gradle project; empty means no backend job
+      backend-apt-packages:
+        type: string
+        default: ''
+        description: space-separated Ubuntu packages installed before the backend tests (native tools the integration tests run, e.g. libvips-tools); empty means none
       java-version:
         type: string
         default: '25'
@@ -169,6 +173,9 @@ jobs:
           distribution: temurin
           java-version: ${{ inputs.java-version }}
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Install native tools for the tests
+        if: ${{ inputs.backend-apt-packages != '' }}
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ${{ inputs.backend-apt-packages }}
       - run: ./gradlew test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
